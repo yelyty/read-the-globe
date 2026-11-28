@@ -133,7 +133,7 @@ export const example = style({
   gap: `0 ${space.sp2}`,
   alignItems: 'center',
   margin: `0 0 ${space.sp4}`,
-  color: vars.color.text,
+  color: vars.color.textSecondary,
   fontFamily: vars.font.sans,
   fontSize: fontSize.body,
   fontWeight: 500,

@@ -2,24 +2,22 @@ import * as styles from '../../../layout/PublicLayout/PublicLayout.css';
 import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
 
 /**
- * Shows the Terms of use page. The page is in English.
+ * Shows the Terms of use page.
  */
 const TermsPage = () => (
   <PublicLayout
     title="Terms of use"
-    description="Plain rules for a free reading atlas."
+    description="Plain rules for a free reading tracker."
     draft
   >
     <h1>Terms of use</h1>
-    <p className={styles.lede}>Plain rules for a free reading atlas.</p>
-    <p className={styles.meta}>
-      Last updated 22 October 2026 · draft, to be reviewed before launch
-    </p>
+    <p className={styles.lede}>Plain rules for a free reading tracker.</p>
+    <p className={styles.meta}>Last updated 20 November 2026</p>
     <h2>Using Read The Globe</h2>
     <p>
-      Read The Globe is free. You need an account to keep an atlas; keep your
-      password to yourself, and tell us if you think someone else has used your
-      account.
+      Read The Globe is free for now. You need an account to keep an atlas; keep
+      your password to yourself, and tell us if you think someone else has used
+      your account.
     </p>
     <h2>Your atlas is yours</h2>
     <p>
@@ -44,10 +42,6 @@ const TermsPage = () => (
       before the change takes effect.
     </p>
     <h2>Contact</h2>
-    <p>
-      Questions about these terms:{' '}
-      <a href="mailto:hello@readtheglobe.app">hello@readtheglobe.app</a>.
-    </p>
   </PublicLayout>
 );
 

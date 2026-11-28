@@ -2,58 +2,56 @@ import * as styles from '../../../layout/PublicLayout/PublicLayout.css';
 import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
 
 /**
- * Shows the Privacy page. The page is in English.
+ * Shows the Privacy page.
  */
 const PrivacyPage = () => (
   <PublicLayout
     title="Privacy"
-    description="What Read The Globe keeps, why, and how to take it with you or delete it."
+    description="What Read The Globe stores, why it needs it, and how you can download or delete your data."
     draft
   >
     <h1>Privacy</h1>
     <p className={styles.lede}>
-      The short version: we keep what the atlas needs to work, nothing more, and
-      you can take it all with you or delete it whenever you like.
+      The short version: Read The Globe only stores what it needs to keep your
+      atlas running. Your data is yours, and you can download it or delete it
+      whenever you like.
     </p>
-    <p className={styles.meta}>
-      Last updated 22 October 2026 · draft, to be reviewed before launch
-    </p>
-    <h2>What we keep</h2>
+    <p className={styles.meta}>Last updated 20 November 2026</p>
+
+    <h2>What we store</h2>
     <ul>
       <li>
-        <b>Your account:</b> your display name, your email address and a
-        securely stored password.
+        <b>Your account:</b> your display name, email address and a securely
+        stored password.
       </li>
       <li>
         <b>Your atlas:</b> the books you log, their authors and places, your
-        goals, your Next to read list and your postcard settings.
+        reading goals and your "Next to read" list.
       </li>
       <li>
-        <b>Your preferences:</b> language and day or night reading.
+        <b>Your preferences:</b> your language and light or dark theme settings.
       </li>
     </ul>
-    <h2>What we don’t do</h2>
+
+    <h2>What we don't do</h2>
     <p>
-      We don’t show ads, we don’t sell or share your data, and we don’t track
-      you across other sites. Postcards are pictures you save and send yourself;
-      there is no public page for your atlas.
+      We don't show ads, sell your personal data or track you across other
+      websites. Postcards are images you create and save for yourself; your
+      atlas doesn't have a public page.
     </p>
+
     <h2>Cookies</h2>
     <p>
-      We use one cookie to keep you signed in. There are no analytics or
+      We use a cookie to keep you signed in. We don't use analytics or
       advertising cookies.
     </p>
+
     <h2>Your choices</h2>
     <p>
-      From your Account page you can download your reading list (CSV) or a full
-      backup (JSON) at any time, clear your atlas, or delete your account.
-      Deleting your account removes your atlas with it.
-    </p>
-    <h2>Questions</h2>
-    <p>
-      Write to{' '}
-      <a href="mailto:hello@readtheglobe.app">hello@readtheglobe.app</a> and
-      we’ll answer.
+      From your Account page, you can download your reading list as a CSV file
+      or your full data backup as a JSON file. You can also clear your atlas or
+      delete your account at any time. Deleting your account also deletes your
+      atlas.
     </p>
   </PublicLayout>
 );

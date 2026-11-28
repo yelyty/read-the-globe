@@ -14,8 +14,7 @@ import { sticker } from './sticker';
 const Hero = ({ onSignUp }: { onSignUp: () => void }) => {
   return (
     <section className={styles.hero} id="top" aria-labelledby="hero-h">
-      {/* the first mock's stickers, loose on the page like things on a desk */}
-
+      {/* TODO: recreate stickers in Affinity with stickers border, remove temporary work-around */}
       <svg
         className={`${styles.sticker} ${styles.k1}`}
         viewBox="0 0 100 100"
