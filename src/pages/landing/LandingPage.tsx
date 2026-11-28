@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useAuth } from '../../auth/auth-context';
-import * as styles from './LandingPage.css';
 import Hero from './features/Hero/Hero';
 import Header from './features/Header/Header';
 import LoginDialog from './features/LoginDialog/LoginDialog';
@@ -13,6 +12,7 @@ import Features from './features/Features/Features';
 import Share from './features/Share/Share';
 import Faq from './features/Faq/Faq';
 import Closing from './features/Closing/Closing';
+import * as styles from './LandingPage.css';
 
 /**
  * Shows the landing page, with the sign-in dialog. A reader who is signed in goes to the app.

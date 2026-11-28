@@ -95,8 +95,9 @@ const ContactPage = () => {
     >
       <h1>Write to us</h1>
       <p className={styles.lede}>
-        A question, a bug, a book we should suggest? Send it here, or email{' '}
-        <a href="mailto:hello@readtheglobe.app">hello@readtheglobe.app</a>.
+        Have a question, spotted a bug, or have an idea for Read The Globe? I'd
+        love to hear from you. Send me a message using the form below, or open
+        an issue on GitHub.
       </p>
       {sent ? (
         <p

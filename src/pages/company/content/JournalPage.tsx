@@ -4,22 +4,10 @@ import JournalPost, { type Post } from '../components/JournalPost';
 
 const POSTS: Post[] = [
   {
-    date: '2026-10-14',
-    shown: '14 October 2026',
-    title: 'Postcards for every year',
-    text: 'Each December your atlas makes a card for the year: a stamp for every country your books reached. Here’s how it chooses what goes on it.',
-  },
-  {
-    date: '2026-09-30',
-    shown: '30 September 2026',
-    title: 'Reading from a place, not just about it',
-    text: 'Why the atlas keeps two marks per book, and what changed on our own maps once we started counting authors as well as settings.',
-  },
-  {
-    date: '2026-09-02',
-    shown: '2 September 2026',
-    title: 'Twelve countries around South America',
-    text: 'A starting list for the Around South America goal, one book for each country on the route.',
+    date: '2026-11-20',
+    shown: '20 November 2026',
+    title: 'Read The Globe is live',
+    text: 'It’s a big milestone! After six months of building, the app is finally ready to welcome its first users.',
   },
 ];
 
