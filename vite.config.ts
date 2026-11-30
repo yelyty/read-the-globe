@@ -21,6 +21,11 @@ export default defineConfig({
       process.env.VITEST ? { unstable_mode: 'transform' } : undefined
     ),
   ],
+  build: {
+    // one stylesheet in index.html, so the HTML rendered at build time (scripts/prerender.js) is styled before the
+    // app's code loads
+    cssCodeSplit: false,
+  },
   test: {
     coverage: {
       provider: 'v8',

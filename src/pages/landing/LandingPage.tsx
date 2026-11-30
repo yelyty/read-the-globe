@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useAuth } from '../../auth/auth-context';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { m } from '../../paraglide/messages.js';
 import Hero from './features/Hero/Hero';
 import Header from './features/Header/Header';
 import LoginDialog from './features/LoginDialog/LoginDialog';
@@ -24,6 +26,12 @@ const LandingPage = () => {
   const closeAuth = useCallback(() => setAuth(null), []);
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  usePageMeta({
+    title: m.landing_meta_title(),
+    description: m.landing_meta_description(),
+    translated: true,
+  });
 
   useEffect(() => {
     if (isAuthenticated) {

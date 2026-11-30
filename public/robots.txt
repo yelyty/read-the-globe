@@ -1,0 +1,11 @@
+# The public pages are open to all. The app needs a signed-in reader, so there is nothing to crawl there.
+User-agent: *
+Disallow: /app$
+Disallow: /app/
+Disallow: /app?
+Disallow: /*/app$
+Disallow: /*/app/
+Disallow: /*/app?
+Disallow: /*reset-password
+
+Sitemap: https://readtheglobe.app/sitemap.xml

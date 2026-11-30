@@ -8,7 +8,7 @@
     "dev": "vite",
     "i18n": "node paraglide.config.js",
     "typecheck": "pnpm i18n && tsc -b",
-    "build": "pnpm typecheck && vite build",
+    "build": "pnpm typecheck && vite build && vite build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.js",
     "lint": "pnpm i18n && eslint .",
     "format": "prettier --write .",
     "preview": "vite preview",

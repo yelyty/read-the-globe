@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { prefersReducedMotion } from '../utils/motion';
 
-const canAnimate = () => {
-  return 'IntersectionObserver' in window && !prefersReducedMotion();
-};
+// at build time there is no window: the HTML shows everything revealed, so it reads whole before the app starts
+const canAnimate = () =>
+  typeof window !== 'undefined' &&
+  'IntersectionObserver' in window &&
+  !prefersReducedMotion();
 
 /**
  * Reveals an element once a quater of it is in view.
