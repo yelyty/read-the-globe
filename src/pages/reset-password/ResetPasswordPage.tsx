@@ -50,11 +50,7 @@ const ResetPasswordPage = () => {
     setPassword(event.target.value);
 
   return (
-    <PublicLayout
-      title={m.reset_title()}
-      description={m.reset_description()}
-      translated
-    >
+    <PublicLayout title={m.reset_title()} description={m.reset_description()}>
       <h1>{m.reset_title()}</h1>
       {!isAuthenticated ? (
         <p className={styles.lede}>{m.reset_expired()}</p>

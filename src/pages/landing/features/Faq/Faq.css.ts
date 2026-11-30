@@ -54,13 +54,13 @@ export const summary = style({
   },
 });
 
-export const plus = style({
+export const caret = style({
   flex: 'none',
   width: 16,
   height: 16,
   color: vars.color.olive,
   transition: `rotate .2s ${easeOut}`,
-  selectors: { [`${item}[open] &`]: { rotate: '45deg' } },
+  selectors: { [`${item}[open] &`]: { rotate: '180deg' } },
   '@media': { [reducedMotion]: { transition: 'none' } },
 });
 

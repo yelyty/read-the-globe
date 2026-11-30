@@ -4,7 +4,6 @@ import { BOOKS } from '../../../.storybook/fixtures';
 import { atlasMarks } from '../../utils/atlasMarks';
 import AtlasMap from './AtlasMap';
 
-// the reader's atlas: olive where stories are set, rust where authors are from, stripes for both
 const meta = {
   title: 'Components/AtlasMap',
   component: AtlasMap,
