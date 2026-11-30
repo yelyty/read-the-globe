@@ -15,6 +15,8 @@ export default defineConfig([
     // installed agent skills (npx skills add): third-party code
     '.agents',
     'dist',
+    // the server build of src/entry-server.ts (pnpm build)
+    'dist-ssr',
     'storybook-static',
     'src/routeTree.gen.ts',
     'src/paraglide',

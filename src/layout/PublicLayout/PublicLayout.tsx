@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useAuth } from '../../auth/auth-context';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { SITE_NAME } from '../../seo/site';
 import Footer from '../../pages/landing/features/Footer/Footer';
 import Header from '../../pages/landing/features/Header/Header';
 import LoginDialog from '../../pages/landing/features/LoginDialog/LoginDialog';
@@ -30,13 +32,12 @@ const PublicLayout = ({ title, description, children }: PublicLayoutProps) => {
     if (auth && isAuthenticated) navigate({ to: '/app' });
   }, [auth, isAuthenticated, navigate]);
 
-  useEffect(() => {
-    document.title = `${title} · Read The Globe`;
-
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', description);
-  }, [title, description]);
+  // every public page is in the reader's language, so each language gets its own canonical and hreflang links
+  usePageMeta({
+    title: `${title} · ${SITE_NAME}`,
+    description,
+    translated: true,
+  });
 
   const handleLogIn = () => setAuth('login');
   const handleSignUp = () => setAuth('signup');

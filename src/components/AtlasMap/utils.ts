@@ -33,6 +33,7 @@ export function findMarkFrame(
   const sorted = [...positions].sort(
     (positionA, positionB) => positionA - positionB
   );
+
   let bestStart = sorted[0];
   let bestEnd = sorted[0];
   let end = 0;
