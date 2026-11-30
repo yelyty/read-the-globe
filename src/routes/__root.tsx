@@ -23,6 +23,9 @@ export type RouterContext = {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: () => {
+    // rendering the public pages at build time: the URL already has its language, and there is no page to set
+    if (import.meta.env.SSR) return;
+
     const prefix = window.location.pathname.split('/')[1];
 
     if (!locales.some((locale) => locale === prefix)) {

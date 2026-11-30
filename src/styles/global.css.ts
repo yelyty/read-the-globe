@@ -9,6 +9,9 @@ export const reducedTransparency = '(prefers-reduced-transparency: reduce)';
 export const motionOk = '(prefers-reduced-motion: no-preference)';
 export const coarse = '(pointer: coarse)';
 export const forcedColors = '(forced-colors: active)';
+// the app took over from the page's HTML rendered at build time (src/utils/staticPage.ts): a one-time entrance
+// has already played there, so it shouldn't play again
+export const afterStaticPage = 'html[data-prerendered] &';
 
 export const tablet = 'screen and (max-width: 999px)';
 // two columns fold into one: the landing hero and share, the footer's floating pill

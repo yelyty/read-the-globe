@@ -16,5 +16,9 @@ const subscribe = (onChange: () => void) => {
   return () => observer.disconnect();
 };
 
+// at build time there is no <html> to read: the page renders light, and the browser corrects it
+const readOnServer = (): Theme => 'light';
+
 /** The page's current reading mode, kept in step with data-theme on <html>. */
-export const useTheme = () => useSyncExternalStore(subscribe, read);
+export const useTheme = () =>
+  useSyncExternalStore(subscribe, read, readOnServer);

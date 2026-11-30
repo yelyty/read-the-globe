@@ -2,6 +2,7 @@ import { keyframes, style } from '@vanilla-extract/css';
 
 import { fontSize, space, vars } from '../../../../styles/theme.css';
 import {
+  afterStaticPage,
   compact,
   headline,
   motionOk,
@@ -30,6 +31,7 @@ const enter = (delay: number) => ({
     [motionOk]: { animation: `${setIn} .72s ${settle} ${delay}s both` },
     [reducedMotion]: { animation: `${fadeIn} .4s ease-out both` },
   },
+  selectors: { [afterStaticPage]: { animation: 'none' } },
 });
 
 export const heroInner = style({
@@ -110,6 +112,13 @@ export const sticker = style({
       animation: `${stkIn} .64s ${settle} both, ${stkDrift} 8s ease-in-out infinite alternate`,
       animationDelay:
         'calc(.5s + var(--n) * 80ms), calc(1.2s + var(--n) * -1.3s)',
+      // they turned in on the HTML rendered at build time: the app's stickers only drift on
+      selectors: {
+        [afterStaticPage]: {
+          animation: `${stkDrift} 8s ease-in-out infinite alternate`,
+          animationDelay: 'calc(1.2s + var(--n) * -1.3s)',
+        },
+      },
     },
   },
 });
