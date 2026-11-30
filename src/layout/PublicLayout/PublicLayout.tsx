@@ -16,22 +16,14 @@ type PublicLayoutProps = {
   description: string;
   /** marks text that's still a draft, to be reviewed before launch */
   draft?: boolean;
-  /** the body is in the reader's language; otherwise it is English (the company pages aren't translated) */
-  translated?: boolean;
   children: ReactNode;
 };
 
 /**
  * Shows the layout of a public page: the header, the page, and the footer. It sets the title and the description of the page.
  * The header can open the sign-in dialog. After the reader signs in, the app opens.
- * @param translated - If true, the body is in the language of the reader. If not, it is in English.
  */
-const PublicLayout = ({
-  title,
-  description,
-  translated = false,
-  children,
-}: PublicLayoutProps) => {
+const PublicLayout = ({ title, description, children }: PublicLayoutProps) => {
   const [auth, setAuth] = useState<AuthMode | null>(null);
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -40,7 +32,12 @@ const PublicLayout = ({
     if (auth && isAuthenticated) navigate({ to: '/app' });
   }, [auth, isAuthenticated, navigate]);
 
-  usePageMeta({ title: `${title} · ${SITE_NAME}`, description, translated });
+  // every public page is in the reader's language, so each language gets its own canonical and hreflang links
+  usePageMeta({
+    title: `${title} · ${SITE_NAME}`,
+    description,
+    translated: true,
+  });
 
   const handleLogIn = () => setAuth('login');
   const handleSignUp = () => setAuth('signup');
@@ -49,12 +46,7 @@ const PublicLayout = ({
   return (
     <div className={page}>
       <Header onLogIn={handleLogIn} onSignUp={handleSignUp} />
-      <main
-        id="main"
-        tabIndex={-1}
-        className={styles.main}
-        lang={translated ? undefined : 'en'}
-      >
+      <main id="main" tabIndex={-1} className={styles.main}>
         {children}
       </main>
       <LoginDialog mode={auth} onMode={setAuth} onClose={handleAuthClose} />

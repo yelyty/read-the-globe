@@ -1,58 +1,49 @@
+import { m } from '../../../paraglide/messages.js';
+import { formatLongDay } from '../../../utils/formatDate';
 import * as styles from '../../../layout/PublicLayout/PublicLayout.css';
 import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
+
+const UPDATED = '2026-11-20';
 
 /**
  * Shows the Privacy page.
  */
 const PrivacyPage = () => (
   <PublicLayout
-    title="Privacy"
-    description="What Read The Globe stores, why it needs it, and how you can download or delete your data."
+    title={m.privacy_title()}
+    description={m.privacy_description()}
     draft
   >
-    <h1>Privacy</h1>
-    <p className={styles.lede}>
-      The short version: Read The Globe only stores what it needs to keep your
-      atlas running. Your data is yours, and you can download it or delete it
-      whenever you like.
+    <h1>{m.privacy_title()}</h1>
+    <p className={styles.lede}>{m.privacy_lede()}</p>
+    <p className={styles.meta}>
+      {m.company_updated({ date: formatLongDay(UPDATED) })}
     </p>
-    <p className={styles.meta}>Last updated 20 November 2026</p>
 
-    <h2>What we store</h2>
+    <h2>{m.privacy_store_title()}</h2>
     <ul>
       <li>
-        <b>Your account:</b> your display name, email address and a securely
-        stored password.
+        <b>{m.privacy_account_label()}</b>
+        {m.privacy_account_text()}
       </li>
       <li>
-        <b>Your atlas:</b> the books you log, their authors and places, your
-        reading goals and your "Next to read" list.
+        <b>{m.privacy_atlas_label()}</b>
+        {m.privacy_atlas_text()}
       </li>
       <li>
-        <b>Your preferences:</b> your language and light or dark theme settings.
+        <b>{m.privacy_prefs_label()}</b>
+        {m.privacy_prefs_text()}
       </li>
     </ul>
 
-    <h2>What we don't do</h2>
-    <p>
-      We don't show ads, sell your personal data or track you across other
-      websites. Postcards are images you create and save for yourself; your
-      atlas doesn't have a public page.
-    </p>
+    <h2>{m.privacy_dont_title()}</h2>
+    <p>{m.privacy_dont_text()}</p>
 
-    <h2>Cookies</h2>
-    <p>
-      We use a cookie to keep you signed in. We don't use analytics or
-      advertising cookies.
-    </p>
+    <h2>{m.privacy_cookies_title()}</h2>
+    <p>{m.privacy_cookies_text()}</p>
 
-    <h2>Your choices</h2>
-    <p>
-      From your Account page, you can download your reading list as a CSV file
-      or your full data backup as a JSON file. You can also clear your atlas or
-      delete your account at any time. Deleting your account also deletes your
-      atlas.
-    </p>
+    <h2>{m.privacy_choices_title()}</h2>
+    <p>{m.privacy_choices_text()}</p>
   </PublicLayout>
 );
 

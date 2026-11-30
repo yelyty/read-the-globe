@@ -9,7 +9,6 @@ import {
   type ContactMessage,
 } from '../../../api/contact/contact';
 import { m } from '../../../paraglide/messages.js';
-import { getLocale } from '../../../paraglide/runtime.js';
 import { useDirty, useLeaveGuard } from '../../../hooks/useUnsaved';
 import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
 import * as styles from '../../../layout/PublicLayout/PublicLayout.css';
@@ -89,33 +88,18 @@ const ContactPage = () => {
 
   return (
     <PublicLayout
-      title="Contact"
-      description="A question, a bug, a book we should suggest? Write to Read The Globe."
+      title={m.contact_title()}
+      description={m.contact_description()}
       draft
     >
-      <h1>Write to us</h1>
-      <p className={styles.lede}>
-        Have a question, spotted a bug, or have an idea for Read The Globe? I'd
-        love to hear from you. Send me a message using the form below, or open
-        an issue on GitHub.
-      </p>
+      <h1>{m.contact_heading()}</h1>
+      <p className={styles.lede}>{m.contact_lede()}</p>
       {sent ? (
-        <p
-          className={styles.sent}
-          role="status"
-          tabIndex={-1}
-          ref={sentRef}
-          lang={getLocale()}
-        >
+        <p className={styles.sent} role="status" tabIndex={-1} ref={sentRef}>
           {m.contact_sent()}
         </p>
       ) : (
-        <form
-          className={styles.form}
-          onSubmit={submit}
-          noValidate
-          lang={getLocale()}
-        >
+        <form className={styles.form} onSubmit={submit} noValidate>
           {formError && (
             <p className={fieldStyles.formError} role="alert">
               <WarningCircleIcon aria-hidden="true" />
@@ -159,23 +143,20 @@ const ContactPage = () => {
           </button>
         </form>
       )}
-      <h2>Bugs and ideas on GitHub</h2>
-      <p>
-        Read The Globe is built in the open. If you have a GitHub account, you
-        can open an issue there and follow along as it gets fixed or built.
-      </p>
+      <h2>{m.contact_github_title()}</h2>
+      <p>{m.contact_github_text()}</p>
       <ul>
         <li>
-          <a href={BUG_REPORT_URL}>Report a bug</a>: what you did, what you
-          expected, and what happened instead.
+          <a href={BUG_REPORT_URL}>{m.contact_bug_link()}</a>
+          {m.contact_bug_text()}
         </li>
         <li>
-          <a href={FEATURE_REQUEST_URL}>Suggest a feature</a>: what you’d like
-          to do and why it would help.
+          <a href={FEATURE_REQUEST_URL}>{m.contact_feature_link()}</a>
+          {m.contact_feature_text()}
         </li>
         <li>
-          <a href={GITHUB_ISSUES}>Browse open issues</a> to see what’s already
-          reported or planned.
+          <a href={GITHUB_ISSUES}>{m.contact_issues_link()}</a>
+          {m.contact_issues_text()}
         </li>
       </ul>
     </PublicLayout>

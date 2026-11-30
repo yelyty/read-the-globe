@@ -28,21 +28,21 @@ import { HATCH_MAP } from '../HatchPattern/hatchSize';
 import * as styles from './AtlasMap.css';
 import Drawn from './Drawn';
 import MapCountry from './MapCountry';
+import {
+  AUTO_SCROLL_MS,
+  EDGE_SLACK,
+  findMarkFrame,
+  hasSeenSlideHint,
+  rememberSlideHint,
+} from './utils';
 
 const projection = flatProjection();
-
-// the map scrolls sideways on a phone: an edge this close to the end counts as reached
-const EDGE_SLACK = 2;
-// the widest run of marks it centres on, as a share of the visible width
-const FRAME_SHARE = 0.8;
-// scrolls this soon after framing are the map's own, not the reader's
-const AUTO_SCROLL_MS = 400;
 
 // react-simple-maps 1.0.0 uses a projection passed as a function as-is; its @types describe a factory instead
 const projectionProp = projection as unknown as ProjectionFunction;
 
 export type Show = 'all' | 'set' | 'author';
-export const ANTARCTICA = '010'; // no country, never counted, never offered
+export const ANTARCTICA = '010';
 
 /** a pin of its own, off any country (an imagined world's place) */
 type Dot = { id: number; lon: number; lat: number };
@@ -55,36 +55,13 @@ type AtlasMapProps = {
   open?: boolean;
   /** countries a pin has just landed on: they settle in */
   landed?: Set<string>;
-  caption: string; // what the map shows, for screen readers
-  children?: ReactNode; // laid over the map: the cartouche
-};
-
-const SLID = 'rtg-map-slid';
-
-const store = {
-  get: (key: string) => {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  },
-  set: (key: string, value: string) => {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      /* private mode: the hint just shows again */
-    }
-  },
+  caption: string;
+  children?: ReactNode;
 };
 
 /**
  * Shows the world map of the atlas, with each country colored by its marks.
  * On a phone, the map scrolls sideways. It opens on the part with the most marks, and a hint says that it slides.
- * @param marks - The marks of each country.
- * @param dots - The pins that are not on a country, for the places of imagined worlds.
- * @param show - Which marks to show: all, only stories set there, or only authors from there.
- * @param caption - What the map shows, for screen readers.
  */
 const AtlasMap = memo(
   ({
@@ -96,12 +73,10 @@ const AtlasMap = memo(
     caption,
     children,
   }: AtlasMapProps) => {
-    /* Phones: the whole world scrolls sideways. It opens framed on the reader's own marks (the screen-wide stretch
-       holding the most of them), each edge that hides more of the world fades out, and a one-time hint says it
-       slides. Swiping once retires the hint. */
     const scroll = useRef<HTMLDivElement>(null);
     const framed = useRef(false);
     const auto = useRef(0);
+
     const [edges, setEdges] = useState({ left: false, right: false });
     const [hint, setHint] = useState(false);
 
@@ -109,6 +84,7 @@ const AtlasMap = memo(
       const el = scroll.current;
 
       if (!el) return;
+
       const max = el.scrollWidth - el.clientWidth;
 
       setEdges({
@@ -120,34 +96,34 @@ const AtlasMap = memo(
     const frame = useCallback(() => {
       const el = scroll.current;
 
-      if (!el || framed.current || el.scrollWidth <= el.clientWidth + 1)
+      if (!el || framed.current || el.scrollWidth <= el.clientWidth + 1) {
         return measure();
+      }
+
       framed.current = true;
+
       const box = el.getBoundingClientRect();
 
-      const xs = [...el.querySelectorAll(`.${styles.marked}`)]
+      const positions = [
+        ...el.querySelectorAll<SVGGraphicsElement>(`.${styles.marked}`),
+      ]
         .map((shape) => shape.getBoundingClientRect())
-        .filter((rect) => rect.width)
-        .map((rect) => rect.left + rect.width / 2)
-        .sort((first, second) => first - second);
+        .filter((rect) => rect.width > 0)
+        .map((rect) => rect.left + rect.width / 2);
 
-      auto.current = Date.now();
-      if (xs.length) {
-        let best = [xs[0]];
+      auto.current = performance.now();
 
-        xs.forEach((start, i) => {
-          const group = xs
-            .slice(i)
-            .filter((other) => other - start <= box.width * FRAME_SHARE);
+      const center = findMarkFrame(positions, box.width);
 
-          if (group.length > best.length) best = group;
-        });
+      if (center !== null) {
+        el.scrollLeft += center - (box.left + box.width / 2);
+      } else {
+        // no marks yet: Europe and Africa, not the Pacific
+        el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      }
 
-        el.scrollLeft +=
-          (best[0] + best[best.length - 1]) / 2 - (box.left + box.width / 2);
-      } else el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; // no marks yet: Europe and Africa, not the Pacific
       measure();
-      setHint(store.get(SLID) !== '1');
+      setHint(!hasSeenSlideHint());
     }, [measure]);
 
     useEffect(() => {
@@ -156,14 +132,14 @@ const AtlasMap = memo(
       return () => window.removeEventListener('resize', measure);
     }, [measure]);
 
-    const onScroll = () => {
+    const onScroll = useCallback(() => {
       measure();
 
-      if (hint && Date.now() - auto.current > AUTO_SCROLL_MS) {
+      if (hint && performance.now() - auto.current > AUTO_SCROLL_MS) {
         setHint(false);
-        store.set(SLID, '1');
+        rememberSlideHint();
       }
-    };
+    }, [hint, measure]);
 
     return (
       <figure className={styles.plate} data-show={show}>
@@ -184,6 +160,7 @@ const AtlasMap = memo(
             <defs>
               <HatchPattern id="both-hatch" size={HATCH_MAP} />
             </defs>
+
             <Geographies geography={GEO_URL}>
               {({ geographies }) => (
                 <>
@@ -196,10 +173,12 @@ const AtlasMap = memo(
                       landed={Boolean(landed?.has(geo.id))}
                     />
                   ))}
+
                   {geographies.length > 0 && <Drawn onDrawn={frame} />}
                 </>
               )}
             </Geographies>
+
             <g className={styles.dots}>
               {dots.map((dot) => (
                 <Marker key={dot.id} coordinates={[dot.lon, dot.lat]}>
@@ -209,6 +188,7 @@ const AtlasMap = memo(
             </g>
           </ComposableMap>
         </div>
+
         {hint && (
           <p className={styles.hint} aria-hidden="true">
             <ArrowLeftIcon />
@@ -216,6 +196,7 @@ const AtlasMap = memo(
             <ArrowRightIcon />
           </p>
         )}
+
         <figcaption className={styles.srOnly}>{caption}</figcaption>
         {children}
       </figure>

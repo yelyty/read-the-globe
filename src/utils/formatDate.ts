@@ -21,6 +21,16 @@ export const formatDay = (day: string) =>
     year: 'numeric',
   });
 
+/**
+ * Gets a day in full in the language of the reader, for example "November 20, 2026".
+ */
+export const formatLongDay = (day: string) =>
+  new Date(`${day}T12:00:00`).toLocaleDateString(getLocale(), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
 // the postmark's date, for a reached goal's stamp: "4 X 26"
 // '26 for 2026
 const SHORT_YEAR_DIGITS = 2;

@@ -42,11 +42,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: Outlet,
   notFoundComponent: () => (
     // TODO: Redesign 404 page
-    <PublicLayout
-      title={m.not_found_title()}
-      description={m.not_found_text()}
-      translated
-    >
+    <PublicLayout title={m.not_found_title()} description={m.not_found_text()}>
       <h1>{m.not_found_title()}</h1>
     </PublicLayout>
   ),
@@ -55,7 +51,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     <PublicLayout
       title={m.common_try_again()}
       description={m.common_try_again()}
-      translated
     >
       <h1>{m.common_try_again()}</h1>
     </PublicLayout>

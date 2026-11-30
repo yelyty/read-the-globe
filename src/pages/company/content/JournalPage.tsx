@@ -1,3 +1,4 @@
+import { m } from '../../../paraglide/messages.js';
 import * as styles from '../../../layout/PublicLayout/PublicLayout.css';
 import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
 import JournalPost, { type Post } from '../components/JournalPost';
@@ -5,9 +6,8 @@ import JournalPost, { type Post } from '../components/JournalPost';
 const POSTS: Post[] = [
   {
     date: '2026-11-20',
-    shown: '20 November 2026',
-    title: 'Read The Globe is live',
-    text: 'It’s a big milestone! After six months of building, the app is finally ready to welcome its first users.',
+    title: m.journal_live_title,
+    text: m.journal_live_text,
   },
 ];
 
@@ -17,15 +17,12 @@ const POSTS: Post[] = [
 const JournalPage = () => {
   return (
     <PublicLayout
-      title="Journal"
-      description="Notes on reading the world: what’s new in the atlas, and ideas for where to read next."
+      title={m.journal_title()}
+      description={m.journal_intro()}
       draft
     >
-      <h1>Journal</h1>
-      <p className={styles.lede}>
-        Notes on reading the world: what’s new in the atlas, and ideas for where
-        to read next.
-      </p>
+      <h1>{m.journal_title()}</h1>
+      <p className={styles.lede}>{m.journal_intro()}</p>
       <ul className={styles.posts}>
         {POSTS.map((post) => (
           <JournalPost key={post.date} post={post} />
