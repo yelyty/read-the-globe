@@ -77,6 +77,8 @@ export type Profile = {
   displayName: string;
   handle: string | null;
   createdAt: string;
+  /** shows Beyond the map: the imagined worlds on Home and in Log a book */
+  showWorlds: boolean;
 };
 
 export type NextRead = {

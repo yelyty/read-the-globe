@@ -10,12 +10,13 @@ import ChangePassword from './features/ChangePassword/ChangePassword';
 import DeleteAccount from './features/DeleteAccount/DeleteAccount';
 import YourData from './features/YourData/YourData';
 import ClearAtlas from './features/ClearAtlas/ClearAtlas';
+import AtlasSettings from './features/AtlasSettings/AtlasSettings';
 import AccountSection from './components/AccountSection';
 import * as styles from './AccountPage.css';
 
 /**
  * Shows the Account page.
- * The page has a section for the details, the language, and the password of the reader.
+ * The page has a section for the details, the language, the atlas settings, and the password of the reader.
  * It also has a section for the data of the atlas, and a section to start again.
  * If no reader is signed in, the page shows nothing.
  */
@@ -39,6 +40,7 @@ const AccountPage = () => {
           variant="field"
         />
       </AccountSection>
+      <AtlasSettings />
       <ChangePassword email={user.email ?? ''} />
       <YourData userId={user.id} books={books} goals={goals} names={names} />
       <AccountSection title={m.account_start_over()} danger>

@@ -60,3 +60,13 @@ export const row = style({
 export const example = style({
   margin: `calc(-1 * ${space.sp2}) 0 ${space.sp2}`,
 });
+
+// a setting the reader turns on or off: the box and its name, on one line
+export const toggle = style({
+  display: 'inline-flex',
+  gap: space.sp2,
+  alignItems: 'center',
+  minHeight: 32,
+  color: vars.color.text,
+  cursor: 'pointer',
+});

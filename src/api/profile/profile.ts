@@ -7,7 +7,8 @@ import type { Problem } from '../outcome';
 export type SavedPostcard = Record<string, unknown> | null;
 
 /**
- * Gets the profile of a reader: the display name, the handle, the date the account was made, and the saved Postcard set-up.
+ * Gets the profile of a reader: the display name, the handle, the date the account was made, whether Beyond the map shows,
+ * and the saved Postcard set-up.
  * @returns The profile, or null if the reader has no profile or the profile cannot be read.
  */
 export const getProfile = async (
@@ -15,7 +16,9 @@ export const getProfile = async (
 ): Promise<(Profile & { postcard: SavedPostcard }) | null> => {
   const { data, error } = await supabase
     .from('profiles')
-    .select('displayName:display_name, handle, createdAt: created_at, postcard')
+    .select(
+      'displayName:display_name, handle, createdAt: created_at, showWorlds:show_worlds, postcard'
+    )
     .eq('id', userId)
     .maybeSingle<Profile & { postcard: SavedPostcard }>();
 
@@ -31,7 +34,7 @@ export const getProfile = async (
  */
 export const updateProfile = async (
   userId: string,
-  changes: Partial<Pick<Profile, 'displayName' | 'handle'>> & {
+  changes: Partial<Pick<Profile, 'displayName' | 'handle' | 'showWorlds'>> & {
     postcard?: object;
   }
 ): Promise<Problem> => {
@@ -42,6 +45,9 @@ export const updateProfile = async (
         display_name: changes.displayName,
       }),
       ...(changes.handle !== undefined && { handle: changes.handle }),
+      ...(changes.showWorlds !== undefined && {
+        show_worlds: changes.showWorlds,
+      }),
       ...(changes.postcard !== undefined && { postcard: changes.postcard }),
     })
     .eq('id', userId);

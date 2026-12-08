@@ -111,10 +111,12 @@ describe('updateProfile', () => {
   it('writes only the fields it is given', async () => {
     await updateProfile('u1', { handle: 'ada' });
     await updateProfile('u1', { displayName: 'Ada', postcard: { year: 1 } });
+    await updateProfile('u1', { showWorlds: false });
 
     expect(callsOf('update')).toEqual([
       [{ handle: 'ada' }],
       [{ display_name: 'Ada', postcard: { year: 1 } }],
+      [{ show_worlds: false }],
     ]);
   });
 

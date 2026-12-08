@@ -9,7 +9,7 @@ import AtlasMap, { type Show } from '../../components/AtlasMap/AtlasMap';
 import { useAuth } from '../../auth/auth-context';
 import { useCountryNames } from '../../hooks/useCountryNames';
 import { useLanding } from '../../hooks/useLanding';
-import { useBooks, useWorlds } from '../../hooks/useReader';
+import { useBooks, useShowWorlds, useWorlds } from '../../hooks/useReader';
 import PageTitle from '../../components/PageTitle/PageTitle';
 import ButtonLink from '../../components/Button/ButtonLink';
 import { byLogged } from '../../utils/readDate';
@@ -31,7 +31,8 @@ import { usePlateInput } from './hooks/usePlateInput';
 const RECENT = 3;
 
 /**
- * Shows the Home page: the atlas map, its key and numbers, the countries by continent, the imagined worlds, and the recent reads.
+ * Shows the Home page: the atlas map, its key and numbers, the countries by continent, the imagined worlds (unless the reader
+ * turned Beyond the map off), and the recent reads.
  * After a book is pinned, the map shows the atlas as it was, and each country takes its mark when its pin lands.
  */
 const HomePage = () => {
@@ -42,6 +43,7 @@ const HomePage = () => {
 
   const books = useBooks();
   const savedWorlds = useWorlds();
+  const showWorlds = useShowWorlds();
   const { user } = useAuth();
   const names = useCountryNames();
   const [landing, setLanding] = useLanding();
@@ -90,14 +92,19 @@ const HomePage = () => {
     () => (
       <>
         {!blank && (
-          <Cartouche stats={stats} show={show} worlds={imagined} tick={tick} />
+          <Cartouche
+            stats={stats}
+            show={show}
+            worlds={showWorlds ? imagined : 0}
+            tick={tick}
+          />
         )}
         <p className={styles.atlasStatus} role="status" hidden={!said}>
           {said}
         </p>
       </>
     ),
-    [blank, stats, show, imagined, tick, said]
+    [blank, stats, show, showWorlds, imagined, tick, said]
   );
 
   // the rows under the map, kept as one element so they don't re-render while a tip follows the pointer
@@ -105,7 +112,7 @@ const HomePage = () => {
     () =>
       !blank && (
         <>
-          <BeyondMap worlds={worlds} />
+          {showWorlds && <BeyondMap worlds={worlds} />}
           <RecentReads
             books={[...shown].sort(byLogged).slice(0, RECENT)}
             names={names}
@@ -117,7 +124,7 @@ const HomePage = () => {
           />
         </>
       ),
-    [blank, worlds, shown, names, held, focusCountry]
+    [blank, showWorlds, worlds, shown, names, held, focusCountry]
   );
 
   return (
