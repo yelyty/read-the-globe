@@ -543,7 +543,6 @@
   "goals_postcard_for": "Postcard for {goal}",
   "goals_edit_label": "Edit goal: {goal}",
   "goals_remove_label": "Remove goal: {goal}",
-  "goals_remove": "Remove goal",
   "goals_added": "Goal added: {goal}.",
   "goals_removed_unticked": "Removed {goal}, and unticked {books}.",
   "goals_removed": "Removed {goal}.",

@@ -1,5 +1,4 @@
 import { PencilSimpleIcon } from '@phosphor-icons/react';
-import { Link } from '@tanstack/react-router';
 
 import type { BookEntry } from '../../types';
 import { readDate } from '../../utils/readDate';
@@ -7,6 +6,7 @@ import { m } from '../../paraglide/messages.js';
 import { isoYearMonth } from '../../utils/isoDate';
 import { formatMonth } from '../../utils/formatDate';
 import BookCover from '../BookCover/BookCover';
+import ButtonLink from '../Button/ButtonLink';
 import MarkDot from '../MarkDot/MarkDot';
 import * as styles from './BookRow.css';
 import BookPlace from './BookPlace';
@@ -27,6 +27,7 @@ const BookRow = ({ book, names }: BookRowProps) => {
   );
 
   const worldNames = worlds.map((world) => world.name).join(', ');
+  const editLabel = m.book_edit({ title: book.title });
 
   return (
     <li className={styles.row}>
@@ -88,15 +89,15 @@ const BookRow = ({ book, names }: BookRowProps) => {
         )}
       </div>
       <div className={styles.rowSide}>
-        <Link
-          className={styles.edit}
+        <ButtonLink
+          variant="icon"
           to="."
           search={(prev) => ({ ...prev, edit: book.id })}
-          aria-label={m.book_edit({ title: book.title })}
+          aria-label={editLabel}
+          title={editLabel}
         >
           <PencilSimpleIcon aria-hidden="true" />
-          {m.common_edit()}
-        </Link>
+        </ButtonLink>
       </div>
     </li>
   );

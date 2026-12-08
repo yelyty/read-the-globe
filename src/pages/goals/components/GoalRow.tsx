@@ -62,6 +62,8 @@ const GoalRow = ({
   const left = progress.all.filter((code) => !progress.reached.includes(code));
   const journal = CATALOGUE.find((entry) => entry.name === goal.name)?.journal;
   const title = goalName(goal.name);
+  const editLabel = m.goals_edit_label({ goal: title });
+  const removeLabel = m.goals_remove_label({ goal: title });
 
   const meta =
     goal.kind === 'region'
@@ -200,23 +202,23 @@ const GoalRow = ({
             )}
             <Button
               type="button"
-              variant="link"
+              variant="icon"
               aria-haspopup="dialog"
-              aria-label={m.goals_edit_label({ goal: title })}
+              aria-label={editLabel}
+              title={editLabel}
               onClick={onEdit}
             >
               <PencilSimpleIcon aria-hidden="true" />
-              {m.common_edit()}
             </Button>
             <Button
               type="button"
-              variant="link"
+              variant="icon"
               data-remove-goal
-              aria-label={m.goals_remove_label({ goal: title })}
+              aria-label={removeLabel}
+              title={removeLabel}
               onClick={onRemove}
             >
               <TrashIcon aria-hidden="true" />
-              {m.goals_remove()}
             </Button>
           </div>
         </div>
