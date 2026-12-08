@@ -561,7 +561,6 @@
   "goals_postcard_for": "Pohlednice k cíli {goal}",
   "goals_edit_label": "Upravit cíl: {goal}",
   "goals_remove_label": "Odebrat cíl: {goal}",
-  "goals_remove": "Odebrat cíl",
   "goals_added": "Cíl přidán: {goal}.",
   "goals_removed_unticked": "Odebráno: {goal}. Odškrtnuto: {books}.",
   "goals_removed": "Odebráno: {goal}.",

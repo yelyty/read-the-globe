@@ -561,7 +561,6 @@
   "goals_postcard_for": "Листівка до цілі {goal}",
   "goals_edit_label": "Редагувати ціль: {goal}",
   "goals_remove_label": "Вилучити ціль: {goal}",
-  "goals_remove": "Вилучити ціль",
   "goals_added": "Ціль додано: {goal}.",
   "goals_removed_unticked": "Вилучено: {goal}. Знято позначку: {books}.",
   "goals_removed": "Вилучено: {goal}.",
