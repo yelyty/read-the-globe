@@ -1,3 +1,4 @@
+import { globalStyle } from '@vanilla-extract/css';
 import { recipe, type RecipeVariants } from '@vanilla-extract/recipes';
 
 import { fontSize, space, vars } from '../../styles/theme.css';
@@ -143,6 +144,31 @@ export const button = recipe({
         backgroundColor: 'transparent',
         color: vars.color.primary,
       },
+      // an icon alone, like an IconButton: a round grey wash comes in on hover
+      icon: {
+        justifyContent: 'center',
+        width: 36,
+        minHeight: 36,
+        padding: 0,
+        borderRadius: '50%',
+        background: 'transparent',
+        color: vars.color.textSecondary,
+        transition: `scale .16s ${easeOut}, background-color .16s ${easeOut}, color .16s ${easeOut}`,
+        selectors: {
+          '&[disabled]': { opacity: 0.6, cursor: 'not-allowed' },
+        },
+        '@media': {
+          [hover]: {
+            selectors: {
+              '&:not([disabled]):hover': {
+                background: `color-mix(in srgb, ${vars.color.text} 8%, transparent)`,
+                color: vars.color.text,
+              },
+            },
+          },
+          [coarse]: { width: 44, minHeight: 44 },
+        },
+      },
     },
     // an inline link in running text keeps its underline
     underline: {
@@ -170,6 +196,12 @@ export const button = recipe({
   defaultVariants: {
     variant: 'contained',
   },
+});
+
+// an icon alone reads a little larger than one beside a label
+globalStyle(`${button.classNames.variants.variant.icon} svg`, {
+  width: 20,
+  height: 20,
 });
 
 export type ButtonVariants = RecipeVariants<typeof button>;

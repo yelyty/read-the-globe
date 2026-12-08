@@ -1,14 +1,18 @@
-import { createElement, type RefObject } from 'react';
+import { createElement, useState, type RefObject } from 'react';
 import { BookmarkSimpleIcon } from '@phosphor-icons/react';
 
 import type { NextRead } from '../../../../types';
 import {
   addNextRead,
+  placeNextReads,
   removeNextRead,
+  updateNextRead,
+  type NextReadDraft,
 } from '../../../../api/nextReads/nextReads';
 import { useStatus } from '../../../../hooks/useStatus';
 import { useUndo } from '../../../../hooks/useUndo';
 import { m } from '../../../../paraglide/messages.js';
+import { focusMoved, swapPlaces, type Direction } from './nextOrder';
 
 type NextReadActions = {
   items: NextRead[];
@@ -17,8 +21,8 @@ type NextReadActions = {
   titleRef: RefObject<HTMLInputElement | null>;
 };
 
-/** Saving, removing and pointing out next reads. The list is this card's own: each change updates it in place,
-    without reloading the Shelf. */
+/** Saving, changing, moving, removing and pointing out next reads. The list is this card's own: each change
+    updates it in place, without reloading the Shelf. */
 export const useNextReadActions = ({
   items,
   setItems,
@@ -26,13 +30,55 @@ export const useNextReadActions = ({
 }: NextReadActions) => {
   const status = useStatus();
   const offerUndo = useUndo();
+  // where the last moved item ended up, for screen readers
+  const [moved, setMoved] = useState('');
 
-  const add = async (draft: Parameters<typeof addNextRead>[0]) => {
+  const add = async (draft: NextReadDraft) => {
     const saved = await addNextRead(draft);
 
     if (saved.problem === null) setItems((list) => [saved.data, ...list]);
 
     return saved;
+  };
+
+  const update = async (id: number, draft: NextReadDraft) => {
+    const saved = await updateNextRead(id, draft);
+
+    if (saved.problem === null)
+      setItems((list) =>
+        list.map((item) => (item.id === id ? saved.data : item))
+      );
+
+    return saved;
+  };
+
+  // one place up or down: the item swaps places with its neighbour
+  const move = async (item: NextRead, direction: Direction) => {
+    const swap = swapPlaces(items, item, direction);
+
+    if (!swap) return;
+
+    setMoved('');
+    setItems(() => swap.list);
+    focusMoved(item.id, swap.at, swap.list.length, direction);
+
+    const problem = await placeNextReads(swap.places, item.title);
+
+    if (problem) {
+      // put the list back as it was
+      setItems(() => items);
+      status.show({ text: problem });
+
+      return;
+    }
+
+    setMoved(
+      m.next_moved({
+        title: item.title,
+        place: swap.at + 1,
+        count: swap.list.length,
+      })
+    );
   };
 
   // already on the list: say so, with a button to its row
@@ -86,5 +132,5 @@ export const useNextReadActions = ({
     titleRef.current?.focus();
   };
 
-  return { add, remove, showDuplicate };
+  return { add, update, move, moved, remove, showDuplicate };
 };

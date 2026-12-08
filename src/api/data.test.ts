@@ -223,7 +223,7 @@ describe('worlds', () => {
 });
 
 describe('getNextReads', () => {
-  it('reads the reader’s next reads, newest first', async () => {
+  it('reads the reader’s next reads, in their order', async () => {
     succeed([{ id: 1 }]);
 
     expect(await getNextReads('u1')).toEqual({
@@ -231,7 +231,10 @@ describe('getNextReads', () => {
       failed: false,
     });
 
-    expect(callsOf('order')).toEqual([['created_at', { ascending: false }]]);
+    expect(callsOf('order')).toEqual([
+      ['position', { ascending: true }],
+      ['created_at', { ascending: false }],
+    ]);
   });
 
   it('quietly reads none, and says it failed', async () => {
