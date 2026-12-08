@@ -16,7 +16,7 @@ import Select from '../../../../components/Select/Select';
 import Button from '../../../../components/Button/Button';
 import { goalName } from '../../../goals/utils/catalogue';
 import * as styles from '../../ShelfPage.css';
-import type { Mark, Sort } from '../../utils/shelfQuery';
+import type { Mark } from '../../utils/shelfQuery';
 import type { ShelfFilterState } from './useShelfFilters';
 
 const CONTINENTS = (Object.keys(CONTINENT_NAMES) as Continent[]).filter(
@@ -34,7 +34,7 @@ type ShelfToolbarProps = {
 };
 
 /**
- * Shows the search, the filters (behind one button on a phone), the sort, and Clear.
+ * Shows the search, the filters (behind one button on a phone), and Clear.
  */
 const ShelfToolbar = ({
   filters,
@@ -75,12 +75,6 @@ const ShelfToolbar = ({
     })),
   ];
 
-  const sortOptions: { value: Sort; label: string }[] = [
-    { value: 'new', label: m.shelf_sort_new() },
-    { value: 'title', label: m.shelf_sort_title() },
-    { value: 'country', label: m.shelf_sort_country() },
-  ];
-
   return (
     <div className={styles.toolbar} role="search">
       <div className={styles.search}>
@@ -115,6 +109,7 @@ const ShelfToolbar = ({
       >
         <Select<Continent | ''>
           variant="pill"
+          className={filters.continent ? styles.activeFilter : undefined}
           value={filters.continent}
           label={m.shelf_filter_continent()}
           onChange={filters.changeContinent}
@@ -124,6 +119,7 @@ const ShelfToolbar = ({
         {(country || filters.continent) && (
           <Select<Mark>
             variant="pill"
+            className={filters.mark ? styles.activeFilter : undefined}
             value={filters.mark}
             label={m.shelf_mark_label()}
             onChange={filters.changeMark}
@@ -133,6 +129,7 @@ const ShelfToolbar = ({
         {years.length > 1 && (
           <Select
             variant="pill"
+            className={filters.year ? styles.activeFilter : undefined}
             value={filters.year}
             label={m.shelf_filter_year()}
             onChange={filters.changeYear}
@@ -142,6 +139,7 @@ const ShelfToolbar = ({
         {goals.length > 0 && (
           <Select
             variant="pill"
+            className={filters.goalId ? styles.activeFilter : undefined}
             value={filters.goalId}
             label={m.shelf_filter_goal()}
             onChange={filters.changeGoal}
@@ -149,13 +147,6 @@ const ShelfToolbar = ({
           />
         )}
       </div>
-      <Select<Sort>
-        variant="pill"
-        value={filters.sort}
-        label={m.shelf_sort_label()}
-        onChange={filters.changeSort}
-        options={sortOptions}
-      />
       {filters.canClear && (
         <Button type="button" variant="link" underline onClick={filters.clear}>
           <XIcon aria-hidden="true" />

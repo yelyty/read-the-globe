@@ -36,8 +36,9 @@ export const useShelfFilters = ({
 
   const term = query.trim().toLowerCase();
 
+  // the sort isn't a filter: Clear leaves the order as the reader chose it
   const canClear = Boolean(
-    term || continent || mark || year || goalId || sort !== 'new' || country
+    term || continent || mark || year || goalId || country
   );
 
   const reset = () => setShown(PAGE);
@@ -48,7 +49,6 @@ export const useShelfFilters = ({
     setMark('');
     setYear('');
     setGoalId('');
-    setSort('new');
     reset();
     if (country || linkedQuery) navigate({ to: '/app/shelf' });
     searchRef.current?.focus();

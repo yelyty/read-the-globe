@@ -8,6 +8,7 @@ import {
   coarse,
   fill,
   focusRing,
+  forcedColors,
   hover,
   phone,
   reducedMotion,
@@ -119,6 +120,20 @@ export const filters = style({
       },
     },
   },
+});
+
+// a filter with a choice in it: filled green, so what narrows the list shows at a glance
+export const activeFilter = style({});
+
+globalStyle(`${activeFilter} > button`, {
+  background: vars.color.primary,
+  color: vars.color.onAccent,
+  '@media': { [forcedColors]: { border: '1.5px solid' } },
+});
+
+// outranks the pill's own grey hover
+globalStyle(`${activeFilter} > button:hover:not(:disabled)`, {
+  '@media': { [hover]: { background: vars.color.primaryHover } },
 });
 
 export const filterBtn = style([
@@ -286,11 +301,20 @@ export const noteLink = style({
 });
 
 // Import a reading list (CSV) and the example, above a shelf that has books
+// the row right above the list: import on the left, the order on the right
+export const listHead = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: space.sp3,
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginBottom: space.sp4,
+});
 export const importLine = style({
   display: 'flex',
   flexWrap: 'wrap',
   gap: `0 ${space.sp5}`,
-  margin: `0 0 ${space.sp4}`,
+  margin: 0,
 });
 
 const button = {

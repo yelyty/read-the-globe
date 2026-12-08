@@ -22,6 +22,7 @@ import { PAGE, useShelfFilters } from './useShelfFilters';
 import CountryPanel from './CountryPanel';
 import ShelfEmpty from './ShelfEmpty';
 import ShelfList from './ShelfList';
+import ShelfSort from './ShelfSort';
 import ShelfToolbar from './ShelfToolbar';
 
 const shelfRoute = getRouteApi('/app/shelf');
@@ -83,19 +84,30 @@ const ShelfRead = ({ books, goals, names, marks }: ShelfReadProps) => {
         <CountryPanel code={country} name={name(country)} mark={here} />
       )}
 
-      <p className={styles.importLine}>
-        <ImportCsv
-          className={button({ variant: 'link', underline: true })}
-          onDone={imported}
-        >
-          <UploadSimpleIcon aria-hidden="true" />
-          {m.shelf_import()}
-        </ImportCsv>
-        <Button type="button" variant="link" underline onClick={exportExample}>
-          <DownloadSimpleIcon aria-hidden="true" />
-          {m.shelf_download_example()}
-        </Button>
-      </p>
+      <div className={styles.listHead}>
+        <p className={styles.importLine}>
+          <ImportCsv
+            className={button({ variant: 'link', underline: true })}
+            onDone={imported}
+          >
+            <UploadSimpleIcon aria-hidden="true" />
+            {m.shelf_import()}
+          </ImportCsv>
+          <Button
+            type="button"
+            variant="link"
+            underline
+            onClick={exportExample}
+          >
+            <DownloadSimpleIcon aria-hidden="true" />
+            {m.shelf_download_example()}
+          </Button>
+        </p>
+        {/* the order belongs to the list, so it sits right above it, away from the filters */}
+        {list.length > 1 && (
+          <ShelfSort sort={filters.sort} onChange={filters.changeSort} />
+        )}
+      </div>
 
       {list.length ? (
         <ShelfList

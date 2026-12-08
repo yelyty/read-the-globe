@@ -1,7 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
 import { fontSize, space, vars } from '../../styles/theme.css';
-import { focusRing, phone } from '../../styles/global.css';
+import { phone } from '../../styles/global.css';
 
 export const list = style({ listStyle: 'none' });
 export const row = style({
@@ -74,17 +74,4 @@ export const rowSide = style({
   alignSelf: 'center',
   '@media': { [phone]: { alignSelf: 'auto' } },
 });
-export const edit = style({
-  display: 'inline-flex',
-  gap: space.sp2,
-  alignItems: 'center',
-  padding: `${space.sp2} 2px`,
-  color: vars.color.textSecondary,
-  fontSize: fontSize.body,
-  fontWeight: 500,
-  textDecoration: 'none',
-  ':hover': { color: vars.color.text },
-  ':focus-visible': focusRing,
-});
-globalStyle(`${edit} svg`, { width: 16, height: 16 });
 export { srOnly } from '../../styles/global.css';
