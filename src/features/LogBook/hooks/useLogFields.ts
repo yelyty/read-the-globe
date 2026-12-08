@@ -55,19 +55,14 @@ export const useLogFields = ({
   );
 
   const [country, setCountry] = useState(
-    name(
-      book?.author?.country?.code ??
-        (nextItem?.mark === 'author' ? nextItem.countryCode : null)
-    )
+    name(book?.author?.country?.code ?? nextItem?.authorCountry)
   );
 
   const [authorPick, setAuthorPick] = useState('');
   const [authorOpen, setAuthorOpen] = useState(false);
 
   // a place to start with: from a Next to read item, a click on the map, or a world's box
-  const startCountry = name(
-    nextItem?.mark === 'set' ? nextItem.countryCode : setIn
-  );
+  const startCountry = name(nextItem?.setCountry ?? setIn);
 
   const [rows, setRows] = useState<Row[]>(() =>
     startRows(book?.places ?? [], { world, country: startCountry }, name)

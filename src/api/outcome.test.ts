@@ -35,7 +35,10 @@ vi.mock('../utils/supabase', () => {
 });
 
 const { saveBook } = await import('./books/books');
-const { addNextRead, removeNextRead } = await import('./nextReads/nextReads');
+
+const { addNextRead, placeNextReads, removeNextRead, updateNextRead } =
+  await import('./nextReads/nextReads');
+
 const { importBooks } = await import('./data/data');
 const { sendPasswordReset } = await import('../auth/session');
 
@@ -62,8 +65,10 @@ const item = {
   id: 1,
   title: 'Eden',
   author: null,
-  countryCode: null,
-  mark: null,
+  authorCountry: null,
+  setCountry: '152',
+  position: 1,
+  createdAt: '2026-12-01',
 };
 
 beforeEach(() => {
@@ -83,6 +88,11 @@ describe('a change that makes something', () => {
     succeed(item);
     expect(await addNextRead(item)).toEqual({ problem: null, data: item });
 
+    expect(await updateNextRead(1, item)).toEqual({
+      problem: null,
+      data: item,
+    });
+
     succeed({ added: 2, duplicates: 1 });
 
     expect(await importBooks([{ title: 'x' } as never])).toEqual({
@@ -95,6 +105,10 @@ describe('a change that makes something', () => {
     fail();
     expect(await saveBook(draft)).toEqual({ problem: m.book_save_failed() });
     expect(await addNextRead(item)).toEqual({ problem: m.next_save_failed() });
+
+    expect(await updateNextRead(1, item)).toEqual({
+      problem: m.next_save_failed(),
+    });
 
     expect(await importBooks([{ title: 'x' } as never])).toEqual({
       problem: m.data_import_failed(),
@@ -115,6 +129,7 @@ describe('a change', () => {
   it('comes back with null when it went through', async () => {
     succeed(null);
     expect(await removeNextRead(item)).toBeNull();
+    expect(await placeNextReads([item], 'Eden')).toBeNull();
     expect(await sendPasswordReset('a@b.c')).toBeNull();
   });
 
@@ -123,6 +138,10 @@ describe('a change', () => {
 
     expect(await removeNextRead(item)).toBe(
       m.next_remove_failed({ title: 'Eden' })
+    );
+
+    expect(await placeNextReads([item], 'Eden')).toBe(
+      m.next_move_failed({ title: 'Eden' })
     );
 
     expect(await sendPasswordReset('a@b.c')).toBe(m.common_try_again());

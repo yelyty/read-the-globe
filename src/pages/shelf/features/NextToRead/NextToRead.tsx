@@ -5,7 +5,6 @@ import type { Goal, NextRead } from '../../../../types';
 import type { Marks } from '../../../../utils/atlasMarks';
 import { m } from '../../../../paraglide/messages.js';
 import { useCountries } from '../../../../hooks/useCountries';
-import Select from '../../../../components/Select/Select';
 import Suggest from '../../../../components/Suggest/Suggest';
 import Field from '../../../../components/Field/Field';
 import Button from '../../../../components/Button/Button';
@@ -26,8 +25,11 @@ type NextToReadProps = {
   goals: Goal[];
 };
 
+const COUNTRY_MAX = 60;
+
 /**
- * Shows the Next to read tab: the form to add a book, and the list of books to read next.
+ * Shows the Next to read tab: the form to add or edit a book, and the list of books to read next, in the
+ * reader's order.
  */
 const NextToRead = ({
   items,
@@ -44,35 +46,60 @@ const NextToRead = ({
   const {
     title,
     author,
-    country,
-    mark,
-    setMark,
-    code,
+    authorCountry,
+    setCountry,
+    editing,
     countryNames,
     error,
     errorAt,
     said,
     saving,
     submit,
+    startEdit,
+    cancelEdit,
     handleTitleChange,
     handleAuthorChange,
-    handleCountryValue,
+    handleAuthorCountryValue,
+    handleSetCountryValue,
   } = useNextReadForm({ items, names, titleRef, actions });
 
-  const countryControl = (
+  const authorCountryControl = (
     <Suggest
       options={countryNames}
-      maxLength={60}
+      maxLength={COUNTRY_MAX}
       placeholder={m.next_placeholder_country()}
       autoComplete="off"
-      value={country}
-      onValue={handleCountryValue}
+      value={authorCountry}
+      onValue={handleAuthorCountryValue}
     />
   );
 
+  const setCountryControl = (
+    <Suggest
+      options={countryNames}
+      maxLength={COUNTRY_MAX}
+      placeholder={m.next_placeholder_set_country()}
+      autoComplete="off"
+      value={setCountry}
+      onValue={handleSetCountryValue}
+    />
+  );
+
+  const saveLabel = editing ? m.next_save_changes() : m.next_save();
+
   return (
     <div>
-      <form className={styles.nextForm} onSubmit={submit} noValidate>
+      <form
+        className={styles.nextForm}
+        onSubmit={submit}
+        noValidate
+        data-editing={editing ? true : undefined}
+      >
+        {editing && (
+          <p className={`${styles.nextWide} ${styles.nextEditing}`}>
+            {m.next_editing({ title: editing.title })}
+          </p>
+        )}
         <Field
           ref={titleRef}
           id="n-title"
@@ -88,51 +115,26 @@ const NextToRead = ({
         <Field
           id="n-author"
           compact
-          label={
-            <>
-              {m.next_label_author()}{' '}
-              <span className={styles.optional}>{m.common_optional()}</span>
-            </>
-          }
+          label={m.next_label_author()}
           maxLength={120}
           placeholder={m.next_placeholder_author()}
           value={author}
           onChange={handleAuthorChange}
         />
         <Field
-          id="n-country"
+          id="n-author-country"
           compact
-          label={
-            <>
-              {m.next_label_country()}{' '}
-              <span className={styles.optional}>{m.common_optional()}</span>
-            </>
-          }
-          error={errorAt('n-country')}
-          control={countryControl}
+          label={m.next_label_author_country()}
+          error={errorAt('n-author-country')}
+          control={authorCountryControl}
         />
-        {code && (
-          <div className={styles.nextWide}>
-            <label
-              className={styles.fieldLabel}
-              htmlFor="n-mark"
-              id="n-mark-label"
-            >
-              {m.next_mark_label()}
-            </label>
-            <Select<'set' | 'author'>
-              id="n-mark"
-              labelId="n-mark-label"
-              variant="pill"
-              value={mark}
-              onChange={setMark}
-              options={[
-                { value: 'author', label: m.next_mark_author() },
-                { value: 'set', label: m.next_mark_set() },
-              ]}
-            />
-          </div>
-        )}
+        <Field
+          id="n-set-country"
+          compact
+          label={m.next_label_set_country()}
+          error={errorAt('n-set-country')}
+          control={setCountryControl}
+        />
         {error && !error.at && (
           <p className={`${styles.nextWide} ${styles.error}`} role="alert">
             {error.text}
@@ -146,27 +148,37 @@ const NextToRead = ({
             aria-busy={saving || undefined}
           >
             <BookmarkSimpleIcon aria-hidden="true" />
-            {saving ? m.log_saving() : m.next_save()}
+            {saving ? m.log_saving() : saveLabel}
           </Button>
+          {editing && (
+            <Button type="button" variant="text" onClick={cancelEdit}>
+              {m.common_cancel()}
+            </Button>
+          )}
           <StatusLine>{said}</StatusLine>
         </div>
       </form>
 
       {failed && <p className={styles.emptyNote}>{m.next_load_failed()}</p>}
       {items.length > 0 ? (
-        <ul className={styles.nextList}>
-          {items.map((item) => (
+        <ol className={styles.nextList}>
+          {items.map((item, index) => (
             <NextItem
               key={item.id}
               item={item}
+              first={index === 0}
+              last={index === items.length - 1}
+              editing={item.id === editing?.id}
               countries={countries}
               names={names}
               marks={marks}
               goals={goals}
+              onEdit={startEdit}
+              onMove={actions.move}
               onRemove={actions.remove}
             />
           ))}
-        </ul>
+        </ol>
       ) : (
         !failed && (
           <EmptyState
@@ -176,6 +188,9 @@ const NextToRead = ({
           />
         )
       )}
+      <p className={styles.srOnly} role="status">
+        {actions.moved}
+      </p>
     </div>
   );
 };

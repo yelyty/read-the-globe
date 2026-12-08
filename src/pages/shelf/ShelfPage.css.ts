@@ -13,6 +13,8 @@ import {
   reducedMotion,
 } from '../../styles/global.css';
 
+export { srOnly } from '../../styles/global.css';
+
 export const tabs = style({
   display: 'flex',
   gap: space.sp2,
@@ -329,7 +331,7 @@ globalStyle(`${moreBtn} svg`, { width: 16, height: 16 });
 /* ---------- Next to read ---------- */
 export const nextForm = style({
   display: 'grid',
-  gridTemplateColumns: '2fr 1.4fr 1.2fr',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   gap: `${space.sp3} ${space.sp3}`,
   alignItems: 'start',
   padding: space.sp4,
@@ -338,6 +340,13 @@ export const nextForm = style({
   '@media': { [phone]: { gridTemplateColumns: 'minmax(0, 1fr)' } },
 });
 export const nextWide = style({ gridColumn: '1 / -1' });
+// the form is editing an item: says which
+export const nextEditing = style({
+  margin: 0,
+  color: vars.color.text,
+  fontSize: fontSize.body,
+  fontWeight: 500,
+});
 
 export const fieldLabel = style({
   display: 'block',
@@ -347,7 +356,6 @@ export const fieldLabel = style({
   fontSize: fontSize.body,
   fontWeight: 500,
 });
-export const optional = style({ color: vars.color.textMuted, fontWeight: 400 });
 export const error = style({
   color: vars.color.error,
   fontSize: fontSize.body,
@@ -371,6 +379,15 @@ export const nextItem = style({
   alignItems: 'start',
   padding: `${space.sp3} 0`,
   borderBottom: `1px solid ${vars.color.border}`,
+  // the item the form is editing
+  selectors: {
+    '&[data-editing]': {
+      marginInline: `calc(-1 * ${space.sp3})`,
+      paddingInline: space.sp3,
+      borderRadius: vars.radius.sm,
+      background: band,
+    },
+  },
   '@media': { [phone]: { gridTemplateColumns: '72px minmax(0, 1fr)' } },
 });
 export const nextStamp = style({
@@ -431,12 +448,23 @@ globalStyle(`${nextMeta} > span`, {
 export const fresh = style({ color: vars.color.accent, fontWeight: 500 });
 export const nextActs = style({
   display: 'flex',
-  gap: space.sp4,
+  gap: space.sp1,
   '@media': { [phone]: { gridColumn: 2 } },
 });
 // nothing saved yet: a little more air under the form. && outranks EmptyState's own padding
 export const nextEmpty = style({
   selectors: { '&&': { paddingTop: space.sp7 } },
+});
+// the top of the list: the one to read next
+export const upNext = style({
+  display: 'inline-block',
+  marginBottom: space.sp1,
+  padding: `0 ${space.sp2}`,
+  borderRadius: vars.radius.pill,
+  background: vars.color.accent,
+  color: vars.color.onAccent,
+  fontSize: fontSize.meta,
+  fontWeight: 500,
 });
 // a goal this book would move along
 export const nextGoal = style({

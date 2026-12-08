@@ -83,8 +83,12 @@ export type NextRead = {
   id: number;
   title: string;
   author: string | null;
-  countryCode: string | null;
-  mark: 'set' | 'author' | null;
+  /** where the author is from */
+  authorCountry: string | null;
+  /** where the story is set */
+  setCountry: string | null;
+  /** the reader's order: lower comes first */
+  position: number;
   createdAt: string;
 };
 
