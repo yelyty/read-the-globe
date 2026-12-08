@@ -1,47 +1,31 @@
+import { m } from '../../../paraglide/messages.js';
+import { formatLongDay } from '../../../utils/formatDate';
 import * as styles from '../../../layout/PublicLayout/PublicLayout.css';
 import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
+
+const UPDATED = '2026-11-20';
 
 /**
  * Shows the Terms of use page.
  */
 const TermsPage = () => (
-  <PublicLayout
-    title="Terms of use"
-    description="Plain rules for a free reading tracker."
-    draft
-  >
-    <h1>Terms of use</h1>
-    <p className={styles.lede}>Plain rules for a free reading tracker.</p>
-    <p className={styles.meta}>Last updated 20 November 2026</p>
-    <h2>Using Read The Globe</h2>
-    <p>
-      Read The Globe is free for now. You need an account to keep an atlas; keep
-      your password to yourself, and tell us if you think someone else has used
-      your account.
+  <PublicLayout title={m.terms_title()} description={m.terms_intro()} draft>
+    <h1>{m.terms_title()}</h1>
+    <p className={styles.lede}>{m.terms_intro()}</p>
+    <p className={styles.meta}>
+      {m.company_updated({ date: formatLongDay(UPDATED) })}
     </p>
-    <h2>Your atlas is yours</h2>
-    <p>
-      The books, notes and goals you add belong to you. We store them only to
-      run the atlas for you, and you can export or delete them at any time from
-      your Account page.
-    </p>
-    <h2>Fair use</h2>
-    <p>
-      Don’t try to break the service, get into other people’s accounts or use it
-      to send spam.
-    </p>
-    <h2>The map</h2>
-    <p>
-      Borders on the map are drawn from public-domain sources and simplified for
-      reading. They aren’t a statement about any territory. Places outside the
-      195 countries the atlas counts still show on the map.
-    </p>
-    <h2>Changes</h2>
-    <p>
-      If these terms change in a way that matters, we’ll tell you in the app
-      before the change takes effect.
-    </p>
-    <h2>Contact</h2>
+    <h2>{m.terms_use_title()}</h2>
+    <p>{m.terms_use_text()}</p>
+    <h2>{m.terms_yours_title()}</h2>
+    <p>{m.terms_yours_text()}</p>
+    <h2>{m.terms_fair_title()}</h2>
+    <p>{m.terms_fair_text()}</p>
+    <h2>{m.terms_map_title()}</h2>
+    <p>{m.terms_map_text()}</p>
+    <h2>{m.terms_changes_title()}</h2>
+    <p>{m.terms_changes_text()}</p>
+    <h2>{m.terms_contact_title()}</h2>
   </PublicLayout>
 );
 

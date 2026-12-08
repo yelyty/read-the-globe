@@ -3,7 +3,6 @@ import { style } from '@vanilla-extract/css';
 import { fontSize, space, vars } from '../../styles/theme.css';
 import { forcedColors } from '../../styles/global.css';
 
-// a small olive tag beside the wordmark: the app is still in beta
 export const betaChip = style({
   display: 'inline-flex',
   flex: 'none',

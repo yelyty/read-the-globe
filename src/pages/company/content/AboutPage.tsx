@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 
+import { m } from '../../../paraglide/messages.js';
 import * as styles from '../../../layout/PublicLayout/PublicLayout.css';
 import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
 
@@ -8,43 +9,24 @@ import PublicLayout from '../../../layout/PublicLayout/PublicLayout';
  */
 const AboutPage = () => (
   <PublicLayout
-    title="About"
-    description="Read The Globe is a reading atlas: every book you log marks where its story is set and where its author comes from."
+    title={m.about_title()}
+    description={m.about_description()}
     draft
   >
-    <h1>A map for the books you've read</h1>
-    <p className={styles.lede}>
-      Read The Globe is a reading atlas. Every book you log marks the map twice:
-      where its story is set, and where its author comes from. Over the years,
-      it becomes a picture of how far your reading has travelled.
-    </p>
+    <h1>{m.about_heading()}</h1>
+    <p className={styles.lede}>{m.about_lede()}</p>
 
-    <h2>Why two marks</h2>
-    <p>
-      A book set in Lagos and a book by an author from Lagos take you to the
-      same place in different ways. One shows you the setting; the other offers
-      a perspective shaped by it. Keeping both on the map lets you see the
-      difference between reading about a place and reading from it.
-    </p>
+    <h2>{m.about_marks_title()}</h2>
+    <p>{m.about_marks_text()}</p>
 
-    <h2>Progress you can see on the map</h2>
-    <p>
-      Your atlas fills in as you read, at whatever pace feels right for you. The
-      map is your progress tracker, and it's yours alone. When you want to share
-      a little of your journey, you can send a postcard.
-    </p>
+    <h2>{m.about_progress_title()}</h2>
+    <p>{m.about_progress_text()}</p>
 
-    <h2>Who's behind the project</h2>
-    <p>
-      I'm a software developer and a passionate reader. Read The Globe started
-      as a little side project, originally built just for myself. I wanted a way
-      to see where my reading was taking me and discover perspectives beyond the
-      ones I usually encounter. Eventually, I thought it might be fun to share
-      it with other readers, too.
-    </p>
+    <h2>{m.about_maker_title()}</h2>
+    <p>{m.about_maker_text()}</p>
 
     <p className={styles.meta}>
-      Questions or ideas? <Link to="/contact">Write to me</Link>.
+      {m.about_questions()} <Link to="/contact">{m.about_write()}</Link>.
     </p>
   </PublicLayout>
 );
