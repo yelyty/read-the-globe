@@ -26,6 +26,8 @@ type LogFormProps = {
   goals: Goal[];
   /** the reader's imagined worlds, offered when a place is marked imagined */
   worlds: string[];
+  /** Beyond the map is on: a place can be marked imagined */
+  showWorlds: boolean;
   onClose: () => void;
   onDone: (message: string, landing?: Landing) => void;
   onRemoved: (book: BookEntry) => void;
@@ -37,6 +39,7 @@ type LogFormProps = {
  * @param nextItem - The next read to log, if the form was opened from the Shelf.
  * @param setIn - A country to start with as a place.
  * @param world - An imagined world to start with as a place.
+ * @param showWorlds - If false, a place can't be newly marked imagined; one that already is keeps its world.
  * @param onDone - Called after the book is saved, with the message to show and the pins to fly to the map.
  * @param onRemoved - Called after the book is removed.
  */
@@ -49,6 +52,7 @@ const LogForm = ({
   books,
   goals,
   worlds,
+  showWorlds,
   onClose,
   onDone,
   onRemoved,
@@ -170,6 +174,7 @@ const LogForm = ({
           errors={errors}
           onFix={fix}
           worlds={worlds}
+          showWorlds={showWorlds}
           countries={countries}
           names={names}
         />

@@ -48,13 +48,18 @@ export const useWorlds = () => {
 };
 
 /**
- * Gets the profile of the signed-in reader. The loader of the Postcard page puts it in the cache.
+ * Gets the profile of the signed-in reader. The loader of /app puts it in the cache before a page shows.
  */
 export const useProfile = () => {
   const readerId = useReaderId();
 
   return useSuspenseQuery(profileQuery(readerId)).data;
 };
+
+/**
+ * Tells if Beyond the map shows: the imagined worlds on Home and in Log a book. On unless the reader turned it off.
+ */
+export const useShowWorlds = () => useProfile()?.showWorlds ?? true;
 
 /**
  * Gets the next reads of the signed-in reader. The loader of the Shelf page puts them in the cache.

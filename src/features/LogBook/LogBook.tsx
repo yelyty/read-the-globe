@@ -13,6 +13,7 @@ import {
   useGoals,
   useReaderId,
   useRefresh,
+  useShowWorlds,
   useWorlds,
 } from '../../hooks/useReader';
 import type { BookEntry } from '../../types';
@@ -36,6 +37,7 @@ const LogBook = () => {
   const books = useBooks();
   const goals = useGoals();
   const worlds = useWorlds();
+  const showWorlds = useShowWorlds();
   const readerId = useReaderId();
   const navigate = useNavigate();
   const refresh = useRefresh();
@@ -115,6 +117,7 @@ const LogBook = () => {
           books={books}
           goals={goals}
           worlds={worldNames}
+          showWorlds={showWorlds}
           onClose={close}
           onDone={done}
           onRemoved={removed}

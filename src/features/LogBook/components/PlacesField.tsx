@@ -23,6 +23,8 @@ type PlacesFieldProps = {
   onFix: (key: string) => void;
   /** the reader's imagined worlds, offered when a place is marked imagined */
   worlds: string[];
+  /** Beyond the map is on: a place can be marked imagined */
+  showWorlds: boolean;
   /** every country name, sorted */
   countries: string[];
   names: Record<string, string>;
@@ -31,6 +33,7 @@ type PlacesFieldProps = {
 /**
  * Shows the Set in field: the places the story visits, one row for each place, up to 20.
  * @param onFix - Called with the key of a row, to clear its error when it changes.
+ * @param showWorlds - If false, only a place that is already imagined offers the imagined tick, so it can be unticked.
  */
 const PlacesField = ({
   rows,
@@ -38,6 +41,7 @@ const PlacesField = ({
   errors,
   onFix,
   worlds,
+  showWorlds,
   countries,
   names,
 }: PlacesFieldProps) => {
@@ -130,6 +134,7 @@ const PlacesField = ({
             error={errors[`${PLACE_KEY}${placeRow.key}`]}
             empty={rows.length === 1 && !placeRow.name && !placeRow.country}
             worlds={worlds}
+            canImagine={showWorlds || placeRow.imagined}
             countries={countries}
             names={names}
             onNameValue={handleNameValue(placeRow)}

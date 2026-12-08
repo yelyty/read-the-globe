@@ -1,7 +1,12 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import AppLayout from '../layout/AppLayout/AppLayout';
-import { booksQuery, goalsQuery, worldsQuery } from '../api/queries';
+import {
+  booksQuery,
+  goalsQuery,
+  profileQuery,
+  worldsQuery,
+} from '../api/queries';
 import { m } from '../paraglide/messages.js';
 import { searchId } from './-utils/searchId';
 
@@ -32,12 +37,13 @@ export const Route = createFileRoute('/app')({
 
     return { readerId: user.id };
   },
-  // every /app page reads these (useBooks, useGoals, useWorlds); they're in the cache before it shows
+  // every /app page reads these (useBooks, useGoals, useWorlds, useShowWorlds); they're in the cache before it shows
   loader: async ({ context: { queryClient, readerId } }) => {
     await Promise.all([
       queryClient.ensureQueryData(booksQuery(readerId)),
       queryClient.ensureQueryData(goalsQuery(readerId)),
       queryClient.ensureQueryData(worldsQuery(readerId)),
+      queryClient.ensureQueryData(profileQuery(readerId)),
     ]);
   },
   //   TODO: Create error component

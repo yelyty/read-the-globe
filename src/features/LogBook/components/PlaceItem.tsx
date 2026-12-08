@@ -17,6 +17,8 @@ type PlaceItemProps = {
   empty: boolean;
   /** the reader's imagined worlds, offered when the place is marked imagined */
   worlds: string[];
+  /** offers the tick that marks the place imagined */
+  canImagine: boolean;
   countries: string[];
   names: Record<string, string>;
   onNameValue: (value: string) => void;
@@ -31,12 +33,14 @@ type PlaceItemProps = {
  * Shows one place in the log form: its name, its country (if it is not imagined), and the button to remove it.
  * @param empty - If true, the place is the only row and it is empty.
  * @param worlds - The imagined worlds of the reader, offered when the place is imagined.
+ * @param canImagine - If false, the place has no tick to mark it imagined (Beyond the map is off).
  */
 const PlaceItem = ({
   placeRow,
   error,
   empty,
   worlds,
+  canImagine,
   countries,
   names,
   onNameValue,
@@ -110,10 +114,12 @@ const PlaceItem = ({
       />
     )}
     {/* an imagined world has no country: ticking it sets the country aside (kept, in case it's unticked) */}
-    <label className={styles.imagined}>
-      <Checkbox checked={placeRow.imagined} onChange={onImaginedChange} />
-      {m.log_imagined()}
-    </label>
+    {canImagine && (
+      <label className={styles.imagined}>
+        <Checkbox checked={placeRow.imagined} onChange={onImaginedChange} />
+        {m.log_imagined()}
+      </label>
+    )}
   </li>
 );
 
