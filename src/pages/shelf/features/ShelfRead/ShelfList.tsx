@@ -46,8 +46,12 @@ const ShelfList = ({
       )
   );
 
-  // each year's line says where that year's reading went: books and countries
-  const notes = useMemo(() => yearNotes(books), [books]);
+  // each year's line says where that year's reading went: books and countries.
+  // Searched or filtered, it counts only what's listed, so the line still tells the truth
+  const notes = useMemo(
+    () => yearNotes(unfiltered ? books : list),
+    [unfiltered, books, list]
+  );
 
   const handleYearToggle = (shelfYear: string) =>
     setFolded((prev) => {

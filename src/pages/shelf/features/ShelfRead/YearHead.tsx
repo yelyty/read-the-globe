@@ -39,7 +39,7 @@ const YearHead = ({
         year
       )}
     </h2>
-    {foldable && note && <p>{note}</p>}
+    {note && <p>{note}</p>}
   </li>
 );
 

@@ -1,5 +1,6 @@
 import {
   ArrowDownIcon,
+  ArrowLineUpIcon,
   ArrowUpIcon,
   BookmarkSimpleIcon,
   PencilSimpleIcon,
@@ -22,12 +23,12 @@ import { nextGains, stampCode } from './nextPlaces';
 
 type NextItemProps = {
   item: NextRead;
-  /** top of the list: it's up next, and can't move up */
-  first: boolean;
-  /** bottom of the list: it can't move down */
-  last: boolean;
-  /** the form is editing this item */
-  editing: boolean;
+  /** its place in the list, from 0 */
+  index: number;
+  /** how many items the list has */
+  count: number;
+  /** just saved: lit up for a moment */
+  fresh: boolean;
   /** the world's countries, once loaded: its country's outline comes from here */
   countries: Map<string, Country> | undefined;
   names: Record<string, string>;
@@ -35,19 +36,22 @@ type NextItemProps = {
   /** the reader's goals: it shows the ones this book would move along */
   goals: Goal[];
   onEdit: (item: NextRead) => void;
-  onMove: (item: NextRead, direction: Direction) => void;
+  onMove: (item: NextRead, direction: Direction | 'top') => void;
   onRemove: (item: NextRead) => void;
 };
 
+// from the third place down, Move to top saves more than one click
+const TOP_FROM = 2;
+
 /**
  * Shows a book to read next: the country it would mark (still pale), the author's and the story's countries,
- * what it would count for, and Move up, Move down, Edit, Log it and Remove.
+ * what it would count for, Log it, and quieter Edit, Remove and moves.
  */
 const NextItem = ({
   item,
-  first,
-  last,
-  editing,
+  index,
+  count,
+  fresh,
   countries,
   names,
   marks,
@@ -56,44 +60,58 @@ const NextItem = ({
   onMove,
   onRemove,
 }: NextItemProps) => {
+  const first = index === 0;
+  const last = index === count - 1;
   const code = stampCode(item);
   const country = code ? countries?.get(code) : undefined;
   const stamp = country ? countryStamp(country) : null;
   const gains = nextGains(item, names, marks, goals);
   const placed = Boolean(item.authorCountry || item.setCountry);
 
+  // a move that can't happen keeps its space, so the buttons line up row to row, but can't be seen or reached
+  const canTop = index >= TOP_FROM;
+
+  const hiddenMove = (hidden: boolean) =>
+    hidden ? `${styles.nextMove} ${styles.nextHidden}` : styles.nextMove;
+
+  const topLabel = m.next_move_top_label({ title: item.title });
   const upLabel = m.next_move_up_label({ title: item.title });
   const downLabel = m.next_move_down_label({ title: item.title });
   const editLabel = m.next_edit_label({ title: item.title });
   const logLabel = m.next_log_label({ title: item.title });
   const removeLabel = m.next_remove_label({ title: item.title });
 
+  const handleMoveTop = () => onMove(item, 'top');
   const handleMoveUp = () => onMove(item, 'up');
   const handleMoveDown = () => onMove(item, 'down');
   const handleEdit = () => onEdit(item);
   const handleRemove = () => onRemove(item);
+
+  const stampView = (
+    // the country it would mark, still pale: it isn't on the atlas until it's read
+    <span className={styles.nextStamp} aria-hidden="true">
+      {stamp ? (
+        <svg viewBox={stamp.viewBox} focusable="false">
+          <path
+            className={styles.nextShape}
+            d={stamp.d}
+            data-mark={item.setCountry ? 'set' : 'author'}
+          />
+        </svg>
+      ) : (
+        <BookmarkSimpleIcon className={styles.nextMark} />
+      )}
+    </span>
+  );
 
   return (
     <li
       id={`next-${item.id}`}
       tabIndex={-1}
       className={styles.nextItem}
-      data-editing={editing || undefined}
+      data-fresh={fresh || undefined}
     >
-      {/* the country it would mark, still pale: it isn't on the atlas until it's read */}
-      <span className={styles.nextStamp} aria-hidden="true">
-        {stamp ? (
-          <svg viewBox={stamp.viewBox} focusable="false">
-            <path
-              className={styles.nextShape}
-              d={stamp.d}
-              data-mark={item.setCountry ? 'set' : 'author'}
-            />
-          </svg>
-        ) : (
-          <BookmarkSimpleIcon className={styles.nextMark} />
-        )}
-      </span>
+      {stampView}
       <div className={styles.nextBody}>
         {first && !last && (
           <span className={styles.upNext}>{m.next_up_next()}</span>
@@ -130,12 +148,24 @@ const NextItem = ({
         )}
       </div>
       <div className={styles.nextActs}>
-        {!(first && last) && (
-          <>
+        {count > 1 && (
+          <div className={styles.nextMoves}>
+            <Button
+              type="button"
+              variant="icon"
+              className={hiddenMove(!canTop)}
+              aria-label={topLabel}
+              title={topLabel}
+              disabled={!canTop}
+              onClick={handleMoveTop}
+            >
+              <ArrowLineUpIcon aria-hidden="true" />
+            </Button>
             <Button
               id={moveButtonId(item.id, 'up')}
               type="button"
               variant="icon"
+              className={hiddenMove(first)}
               aria-label={upLabel}
               title={upLabel}
               disabled={first}
@@ -147,6 +177,7 @@ const NextItem = ({
               id={moveButtonId(item.id, 'down')}
               type="button"
               variant="icon"
+              className={hiddenMove(last)}
               aria-label={downLabel}
               title={downLabel}
               disabled={last}
@@ -154,8 +185,18 @@ const NextItem = ({
             >
               <ArrowDownIcon aria-hidden="true" />
             </Button>
-          </>
+          </div>
         )}
+        <ButtonLink
+          variant="secondary"
+          className={styles.nextLog}
+          to="."
+          search={(prev) => ({ ...prev, log: true, next: item.id })}
+          aria-label={logLabel}
+        >
+          <PushPinIcon aria-hidden="true" />
+          {m.next_log_it()}
+        </ButtonLink>
         <Button
           id={`next-${item.id}-edit`}
           type="button"
@@ -166,15 +207,6 @@ const NextItem = ({
         >
           <PencilSimpleIcon aria-hidden="true" />
         </Button>
-        <ButtonLink
-          variant="icon"
-          to="."
-          search={(prev) => ({ ...prev, log: true, next: item.id })}
-          aria-label={logLabel}
-          title={logLabel}
-        >
-          <PushPinIcon aria-hidden="true" />
-        </ButtonLink>
         <Button
           type="button"
           variant="icon"

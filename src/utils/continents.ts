@@ -28,6 +28,12 @@ const LABEL: Record<Continent, () => string> = {
  */
 export const continentName = (continent: Continent) => LABEL[continent]();
 
+/**
+ * Tells whether a value is one of the seven continent codes, for example one read from the address.
+ */
+export const isContinent = (value: unknown): value is Continent =>
+  typeof value === 'string' && Object.hasOwn(CONTINENT_NAMES, value);
+
 // prettier-ignore
 export const CONTINENT_OF: Record<string, Continent> = {
 	"004": "AS", "008": "EU", "010": "AN", "012": "AF", "016": "OC", "020": "EU", "024": "AF", "028": "NA",

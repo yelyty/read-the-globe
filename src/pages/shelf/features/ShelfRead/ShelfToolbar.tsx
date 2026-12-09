@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import {
   FunnelSimpleIcon,
   MagnifyingGlassIcon,
@@ -18,6 +18,7 @@ import { goalName } from '../../../goals/utils/catalogue';
 import * as styles from '../../ShelfPage.css';
 import type { Mark } from '../../utils/shelfQuery';
 import type { ShelfFilterState } from './useShelfFilters';
+import FilterChip from './FilterChip';
 
 const CONTINENTS = (Object.keys(CONTINENT_NAMES) as Continent[]).filter(
   (continent) => continent !== 'AN'
@@ -31,10 +32,13 @@ type ShelfToolbarProps = {
   goals: Goal[];
   /** the country page's code, if the shelf is showing one */
   country?: string;
+  /** a place from the reader's own books to suggest in the search, if any */
+  hint: string | null;
 };
 
 /**
- * Shows the search, the filters (behind one button on a phone), and Clear.
+ * Shows the search, the Filters button with the filters folded behind it, and Clear.
+ * Folded, each filter that's set shows beside the button as a chip that removes it.
  */
 const ShelfToolbar = ({
   filters,
@@ -42,10 +46,29 @@ const ShelfToolbar = ({
   years,
   goals,
   country,
+  hint,
 }: ShelfToolbarProps) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleFiltersToggle = () => setFiltersOpen((wasOpen) => !wasOpen);
+
+  // a real place from the shelf shows that places can be searched, not only titles
+  const placeholder = hint
+    ? m.shelf_search_try({ place: hint })
+    : m.shelf_search_placeholder();
+
+  const filtersLabel = filters.activeCount
+    ? m.shelf_filters_count({ count: filters.activeCount })
+    : m.shelf_filters();
+
+  // open, Clear ends the row of filters; folded, it sits beside the Filters button
+  const clear = filters.canClear && (
+    <Button type="button" variant="link" underline onClick={filters.clear}>
+      <XIcon aria-hidden="true" />
+      {m.shelf_clear()}
+    </Button>
+  );
 
   /* ---------- lists: each filter's menu starts with "all" ---------- */
   const continentOptions = [
@@ -75,6 +98,39 @@ const ShelfToolbar = ({
     })),
   ];
 
+  // a removed chip takes the focus with it, so it goes back to the Filters button
+  const handleChipRemoved = () => filtersButtonRef.current?.focus();
+
+  const goal = goals.find((option) => String(option.id) === filters.goalId);
+
+  // folded, each filter that's set shows by name, so nothing narrows the list out of sight
+  const chips = [
+    filters.continent && {
+      key: 'continent',
+      label: continentName(filters.continent),
+      unset: () => filters.changeContinent(''),
+    },
+    filters.mark && {
+      key: 'mark',
+      label:
+        markOptions.find((option) => option.value === filters.mark)?.label ??
+        '',
+      unset: () => filters.changeMark(''),
+    },
+    filters.year && {
+      key: 'year',
+      label: filters.year,
+      unset: () => filters.changeYear(''),
+    },
+    goal && {
+      key: 'goal',
+      label: goalName(goal.name),
+      unset: () => filters.changeGoal(''),
+    },
+  ].filter((chip) => !!chip);
+
+  const shownChips = filtersOpen ? [] : chips;
+
   return (
     <div className={styles.toolbar} role="search">
       <div className={styles.search}>
@@ -84,22 +140,32 @@ const ShelfToolbar = ({
           type="search"
           value={filters.query}
           onChange={filters.changeQuery}
-          placeholder={m.shelf_search_placeholder()}
+          placeholder={placeholder}
           aria-label={m.shelf_search_label()}
           autoComplete="off"
         />
       </div>
-      {/* phones: the filters fold behind one button */}
       <button
+        ref={filtersButtonRef}
         type="button"
         className={styles.filterBtn}
+        data-active={filters.activeCount > 0 || undefined}
         aria-expanded={filtersOpen}
         aria-controls="shelf-filters"
         onClick={handleFiltersToggle}
       >
         <FunnelSimpleIcon aria-hidden="true" />
-        {m.shelf_filters()}
+        {filtersLabel}
       </button>
+      {shownChips.map((chip) => (
+        <FilterChip
+          key={chip.key}
+          label={chip.label}
+          unset={chip.unset}
+          onRemoved={handleChipRemoved}
+        />
+      ))}
+      {!filtersOpen && clear}
       <div
         className={styles.filters}
         id="shelf-filters"
@@ -146,13 +212,8 @@ const ShelfToolbar = ({
             options={goalOptions}
           />
         )}
+        {filtersOpen && clear}
       </div>
-      {filters.canClear && (
-        <Button type="button" variant="link" underline onClick={filters.clear}>
-          <XIcon aria-hidden="true" />
-          {m.shelf_clear()}
-        </Button>
-      )}
     </div>
   );
 };

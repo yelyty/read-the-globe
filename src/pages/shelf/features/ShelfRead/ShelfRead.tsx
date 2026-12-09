@@ -1,26 +1,20 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { getRouteApi } from '@tanstack/react-router';
-import {
-  ArrowDownIcon,
-  DownloadSimpleIcon,
-  PushPinIcon,
-  UploadSimpleIcon,
-} from '@phosphor-icons/react';
+import { ArrowDownIcon, PushPinIcon } from '@phosphor-icons/react';
 
 import type { BookEntry, Goal } from '../../../../types';
 import type { Marks } from '../../../../utils/atlasMarks';
 import { m } from '../../../../paraglide/messages.js';
 import { useStatus } from '../../../../hooks/useStatus';
-import Button from '../../../../components/Button/Button';
 import ButtonLink from '../../../../components/Button/ButtonLink';
-import { button } from '../../../../components/Button/Button.css';
-import ImportCsv from '../../../account/features/YourData/ImportCsv/ImportCsv';
-import { exportExample } from '../../../account/features/YourData/readingList/readingList';
 import * as styles from '../../ShelfPage.css';
+import { searchHint } from '../../utils/searchHint';
 import { shelfQuery, shelfYears } from '../../utils/shelfQuery';
 import { PAGE, useShelfFilters } from './useShelfFilters';
+import ContinentGap from './ContinentGap';
 import CountryPanel from './CountryPanel';
 import ShelfEmpty from './ShelfEmpty';
+import ShelfKey from './ShelfKey';
 import ShelfList from './ShelfList';
 import ShelfSort from './ShelfSort';
 import ShelfToolbar from './ShelfToolbar';
@@ -46,6 +40,9 @@ const ShelfRead = ({ books, goals, names, marks }: ShelfReadProps) => {
   const imported = (text: string) => status.show({ text });
   const name = (code?: string) => (code ? (names[code] ?? '') : '');
 
+  // one place per visit: it changes when the reader comes back, not while they type
+  const [hint] = useState(() => searchHint(books, Math.random()));
+
   const years = useMemo(() => shelfYears(books), [books]);
 
   const goal = goals.find(
@@ -68,6 +65,37 @@ const ShelfRead = ({ books, goals, names, marks }: ShelfReadProps) => {
 
   const here = country ? marks[country] : undefined;
 
+  // a country's panel already names its marks, so the key would say it twice
+  const showKey = list.length > 0 && !(country && here);
+  // one book has no order to change
+  const canSort = list.length > 1;
+
+  // the dashed ring of an imagined world needs a word in the key only when a listed book has one
+  const imagined = list.some((book) =>
+    book.places.some((place) => place.imagined && place.name)
+  );
+
+  // only the continent narrows the shelf and nothing is left: that part of the atlas is still blank
+  const gap =
+    !list.length &&
+    !filters.term &&
+    !country &&
+    !filters.mark &&
+    !filters.year &&
+    !filters.goalId
+      ? filters.continent
+      : '';
+
+  // nothing found: the way out depends on whether filters narrow the search too
+  const query = filters.query.trim();
+  const filtered = filters.activeCount > 0 || Boolean(country);
+
+  const noMatch = !filters.term
+    ? m.shelf_nothing_matches()
+    : filtered
+      ? m.shelf_no_match_filtered({ query })
+      : m.shelf_no_match({ query });
+
   if (!books.length) return <ShelfEmpty onImported={imported} />;
 
   return (
@@ -78,36 +106,27 @@ const ShelfRead = ({ books, goals, names, marks }: ShelfReadProps) => {
         years={years}
         goals={goals}
         country={country}
+        hint={hint}
       />
 
       {country && here && (
         <CountryPanel code={country} name={name(country)} mark={here} />
       )}
 
-      <div className={styles.listHead}>
-        <p className={styles.importLine}>
-          <ImportCsv
-            className={button({ variant: 'link', underline: true })}
-            onDone={imported}
-          >
-            <UploadSimpleIcon aria-hidden="true" />
-            {m.shelf_import()}
-          </ImportCsv>
-          <Button
-            type="button"
-            variant="link"
-            underline
-            onClick={exportExample}
-          >
-            <DownloadSimpleIcon aria-hidden="true" />
-            {m.shelf_download_example()}
-          </Button>
-        </p>
-        {/* the order belongs to the list, so it sits right above it, away from the filters */}
-        {list.length > 1 && (
-          <ShelfSort sort={filters.sort} onChange={filters.changeSort} />
-        )}
-      </div>
+      {/* the key and the order belong to the list, so they sit right above it.
+          Importing a reading list is on the empty shelf and in Account, not above the list on every visit */}
+      {(showKey || canSort) && (
+        <div className={styles.listHead}>
+          {showKey && <ShelfKey imagined={imagined} />}
+          {canSort && (
+            <ShelfSort
+              className={styles.sort}
+              sort={filters.sort}
+              onChange={filters.changeSort}
+            />
+          )}
+        </div>
+      )}
 
       {list.length ? (
         <ShelfList
@@ -132,12 +151,10 @@ const ShelfRead = ({ books, goals, names, marks }: ShelfReadProps) => {
             {m.shelf_invite_log({ country: name(invite) })}
           </ButtonLink>
         </div>
+      ) : gap ? (
+        <ContinentGap continent={gap} />
       ) : (
-        <p className={styles.emptyNote}>
-          {filters.term
-            ? m.shelf_no_match({ query: filters.query.trim() })
-            : m.shelf_nothing_matches()}
-        </p>
+        <p className={styles.emptyNote}>{noMatch}</p>
       )}
       {list.length > filters.shown && (
         <button

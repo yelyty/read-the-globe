@@ -19,6 +19,7 @@ export const wrap = styleVariants({
   compact: {},
   field: {},
   pill: {},
+  quiet: {},
   footer: {
     color: vars.color.onAccent,
     fontSize: fontSize.body,
@@ -69,6 +70,26 @@ export const trigger = styleVariants({
       '@media': {
         [hover]: {
           selectors: { '&:hover:not(:disabled)': { background: fillHover } },
+        },
+        [coarse]: { minHeight: 44 },
+      },
+    },
+  ],
+  // small grey words with a caret, no box: a setting beside the content, as in the Shelf's order above the list
+  quiet: [
+    triggerBase,
+    {
+      gap: space.sp1,
+      minHeight: 32,
+      padding: `0 ${space.sp2}`,
+      border: 0,
+      borderRadius: vars.radius.pill,
+      background: 'transparent',
+      color: vars.color.textSecondary,
+      fontSize: fontSize.meta,
+      '@media': {
+        [hover]: {
+          selectors: { '&:hover:not(:disabled)': { background: fill } },
         },
         [coarse]: { minHeight: 44 },
       },

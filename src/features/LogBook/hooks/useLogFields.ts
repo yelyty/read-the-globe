@@ -5,6 +5,7 @@ import { useDirty } from '../../../hooks/useUnsaved';
 import { splitStates } from '../../../utils/countryFrom';
 import { isoMonth, isoYear, isoYearMonth } from '../../../utils/isoDate';
 import { readDate } from '../../../utils/readDate';
+import { continentName, type Continent } from '../../../utils/continents';
 import { m } from '../../../paraglide/messages.js';
 import { getLocale } from '../../../paraglide/runtime.js';
 import { readLog } from '../utils/bookLog';
@@ -15,6 +16,8 @@ type LogFieldsStart = {
   nextItem?: NextRead;
   setIn?: string;
   world?: string;
+  /** a continent with no books yet: the line under the title asks for a book set there */
+  continent?: Continent;
   names: Record<string, string>;
   books: BookEntry[];
   goals: Goal[];
@@ -30,6 +33,7 @@ export const useLogFields = ({
   nextItem,
   setIn,
   world,
+  continent,
   names,
   books,
   goals,
@@ -87,9 +91,11 @@ export const useLogFields = ({
     ? ''
     : world || startCountry
       ? m.log_sub_set_in({ place: world || startCountry })
-      : books.length
-        ? ''
-        : m.log_sub_first();
+      : continent
+        ? m.log_sub_set_in({ place: continentName(continent) })
+        : books.length
+          ? ''
+          : m.log_sub_first();
 
   const log = readLog(
     {

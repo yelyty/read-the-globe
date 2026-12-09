@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { NextRead } from '../../../../types';
-import { swapPlaces } from './nextOrder';
+import { endPosition, swapPlaces, toTop } from './nextOrder';
 
 const next = (id: number, position: number): NextRead => ({
   id,
@@ -50,5 +50,30 @@ describe('swapPlaces', () => {
       { id: 3, position: 15 },
       { id: 2, position: 20 },
     ]);
+  });
+});
+
+describe('toTop', () => {
+  const list = [next(1, 10), next(2, 20), next(3, 30)];
+
+  it('puts an item first, one below the first position', () => {
+    const top = toTop(list, list[2]);
+
+    expect(ids(top!.list)).toEqual([3, 1, 2]);
+    expect(top!.places).toEqual([{ id: 3, position: 9 }]);
+  });
+
+  it('leaves the first item where it is', () => {
+    expect(toTop(list, list[0])).toBeNull();
+  });
+});
+
+describe('endPosition', () => {
+  it('goes one past the last item', () => {
+    expect(endPosition([next(1, 10), next(2, 20)])).toBe(21);
+  });
+
+  it('starts at one on an empty list', () => {
+    expect(endPosition([])).toBe(1);
   });
 });

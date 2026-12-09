@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 
 import { fontSize, space, vars } from '../../styles/theme.css';
 import {
@@ -6,6 +6,7 @@ import {
   bareButton,
   buttonSize,
   coarse,
+  easeOut,
   fill,
   focusRing,
   forcedColors,
@@ -63,12 +64,13 @@ export const tabN = style({
   fontVariantNumeric: 'lining-nums tabular-nums',
 });
 
+// the tools; the clearest gap on the page then parts them from what they act on
 export const toolbar = style({
   display: 'flex',
   flexWrap: 'wrap',
   gap: space.sp3,
   alignItems: 'center',
-  marginBottom: space.sp4,
+  marginBottom: space.sp6,
 });
 export const search = style({ position: 'relative', flex: '1 1 260px' });
 
@@ -105,19 +107,15 @@ globalStyle(`${search} input::-webkit-search-cancel-button`, {
   WebkitAppearance: 'none',
 });
 
+// the filters, folded behind their button; open, they take a row of their own under the search
 export const filters = style({
-  display: 'contents',
-  '@media': {
-    [phone]: {
-      display: 'none',
-      selectors: {
-        '&[data-open="true"]': {
-          display: 'flex',
-          flexWrap: 'wrap',
-          flexBasis: '100%',
-          gap: space.sp3,
-        },
-      },
+  display: 'none',
+  selectors: {
+    '&[data-open="true"]': {
+      display: 'flex',
+      flexWrap: 'wrap',
+      flexBasis: '100%',
+      gap: space.sp3,
     },
   },
 });
@@ -139,9 +137,10 @@ globalStyle(`${activeFilter} > button:hover:not(:disabled)`, {
 export const filterBtn = style([
   buttonSize,
   {
-    display: 'none',
+    display: 'inline-flex',
     alignItems: 'center',
-    border: `1px solid ${vars.color.border}`,
+    // the same edge as the search beside it
+    border: `1.5px solid ${vars.color.fieldLine}`,
     borderRadius: vars.radius.pill,
     background: vars.color.surface,
     color: vars.color.text,
@@ -150,9 +149,19 @@ export const filterBtn = style([
     cursor: 'pointer',
     ':focus-visible': focusRing,
     selectors: {
-      '&[aria-expanded="true"]': { background: vars.color.backgroundDeep },
+      // a filter is set: a green outline and green words with the count, lighter than the filled filters inside
+      '&[data-active]': {
+        borderColor: vars.color.accent,
+        color: vars.color.accent,
+      },
     },
-    '@media': { [phone]: { display: 'inline-flex' } },
+    '@media': {
+      [hover]: {
+        selectors: {
+          '&:hover': { background: fill },
+        },
+      },
+    },
   },
 ]);
 
@@ -161,7 +170,7 @@ export const country = style({
   gridTemplateColumns: '184px minmax(0, 1fr)',
   gap: `${space.sp2} ${space.sp5}`,
   alignItems: 'center',
-  margin: `${space.sp2} 0 ${space.sp5}`,
+  margin: `0 0 ${space.sp5}`,
   '@media': { [phone]: { gridTemplateColumns: 'minmax(0, 1fr)' } },
 });
 // the same stamp as a country on Home's list: a 128 × 80 outline on the band, 16px in
@@ -300,21 +309,58 @@ export const noteLink = style({
   selectors: { '&&': { fontSize: fontSize.meta } },
 });
 
-// Import a reading list (CSV) and the example, above a shelf that has books
-// the row right above the list: import on the left, the order on the right
+// the row right above the list, close enough to read as its caption: the key to its marks, and its order on the right
 export const listHead = style({
   display: 'flex',
   flexWrap: 'wrap',
   gap: space.sp3,
   alignItems: 'center',
-  justifyContent: 'space-between',
-  marginBottom: space.sp4,
+  marginBottom: space.sp1,
 });
-export const importLine = style({
+
+// the order sits at the right of the key, also alone on a country page; the pull lines its words up with the list's edge
+export const sort = style({ marginRight: `-${space.sp2}`, marginLeft: 'auto' });
+
+// a set filter named beside the folded Filters button: the same green outline, smaller, with an × to remove it
+export const chip = style({
+  display: 'inline-flex',
+  gap: space.sp1,
+  alignItems: 'center',
+  minHeight: 32,
+  padding: `0 ${space.sp3}`,
+  border: `1.5px solid ${vars.color.accent}`,
+  borderRadius: vars.radius.pill,
+  background: 'transparent',
+  color: vars.color.accent,
+  fontFamily: vars.font.sans,
+  fontSize: fontSize.meta,
+  fontWeight: 500,
+  cursor: 'pointer',
+  ':focus-visible': focusRing,
+  '@media': {
+    [hover]: { selectors: { '&:hover': { background: fill } } },
+    [coarse]: { minHeight: 44 },
+  },
+});
+
+globalStyle(`${chip} svg`, { width: 12, height: 12 });
+
+// what the marks beside the books mean: quiet, above the list
+export const key = style({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: `0 ${space.sp5}`,
+  gap: `${space.sp1} ${space.sp4}`,
   margin: 0,
+  padding: 0,
+  color: vars.color.textSecondary,
+  fontSize: fontSize.meta,
+  listStyle: 'none',
+});
+
+globalStyle(`${key} li`, {
+  display: 'inline-flex',
+  gap: space.sp2,
+  alignItems: 'center',
 });
 
 const button = {
@@ -353,6 +399,12 @@ export const moreBtn = style([
 globalStyle(`${moreBtn} svg`, { width: 16, height: 16 });
 
 /* ---------- Next to read ---------- */
+// a new item's row: starts in the olive wash and fades to the page
+const freshFade = keyframes({
+  from: { background: vars.color.oliveWash },
+  to: { background: 'transparent' },
+});
+
 export const nextForm = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
@@ -361,6 +413,10 @@ export const nextForm = style({
   padding: space.sp4,
   borderRadius: vars.radius.lg,
   background: band,
+  // in the edit dialog: the sheet is the panel, so no box of its own
+  selectors: {
+    '&[data-editing]': { padding: 0, background: 'transparent' },
+  },
   '@media': { [phone]: { gridTemplateColumns: 'minmax(0, 1fr)' } },
 });
 export const nextWide = style({ gridColumn: '1 / -1' });
@@ -391,6 +447,13 @@ export const formRow = style({
   gap: `${space.sp3} ${space.sp4}`,
   alignItems: 'center',
 });
+
+// in the edit dialog the buttons sit at the right, as in Log a book
+globalStyle(`${nextForm}[data-editing] ${formRow}`, {
+  justifyContent: 'flex-end',
+  marginTop: space.sp2,
+});
+
 export const nextList = style({
   margin: `${space.sp5} 0 0`,
   borderTop: `1px solid ${vars.color.border}`,
@@ -403,16 +466,14 @@ export const nextItem = style({
   alignItems: 'start',
   padding: `${space.sp3} 0`,
   borderBottom: `1px solid ${vars.color.border}`,
-  // the item the form is editing
+  // just saved, at the end of the list: a green wash that fades
   selectors: {
-    '&[data-editing]': {
-      marginInline: `calc(-1 * ${space.sp3})`,
-      paddingInline: space.sp3,
-      borderRadius: vars.radius.sm,
-      background: band,
-    },
+    '&[data-fresh]': { animation: `${freshFade} 2.4s ${easeOut}` },
   },
-  '@media': { [phone]: { gridTemplateColumns: '72px minmax(0, 1fr)' } },
+  '@media': {
+    [phone]: { gridTemplateColumns: '72px minmax(0, 1fr)' },
+    [reducedMotion]: { animation: 'none' },
+  },
 });
 export const nextStamp = style({
   display: 'grid',
@@ -472,9 +533,44 @@ globalStyle(`${nextMeta} > span`, {
 export const fresh = style({ color: vars.color.accent, fontWeight: 500 });
 export const nextActs = style({
   display: 'flex',
+  flexWrap: 'wrap',
   gap: space.sp1,
-  '@media': { [phone]: { gridColumn: 2 } },
+  alignItems: 'center',
+  // a phone: the row's full width under the stamp and title, Log it first
+  '@media': { [phone]: { gridColumn: '1 / -1' } },
 });
+// the moves: smaller and paler than the rest, a little apart from them; on a phone, last and to the right
+export const nextMoves = style({
+  display: 'flex',
+  marginRight: space.sp2,
+  '@media': { [phone]: { order: 1, margin: '0 0 0 auto' } },
+});
+export const nextMove = style({
+  selectors: { '&&': { color: vars.color.textMuted } },
+});
+
+globalStyle(`${nextActs} ${nextMove} svg`, { width: 16, height: 16 });
+
+// a move that can't happen here: it keeps its space, but can't be seen or reached
+export const nextHidden = style({
+  visibility: 'hidden',
+  // a phone has no room to spare for it
+  '@media': { [phone]: { display: 'none' } },
+});
+// Log it: the one action with words, the step the list is for
+export const nextLog = style({
+  selectors: {
+    '&&': {
+      gap: space.sp1,
+      minHeight: 36,
+      padding: `0 ${space.sp3}`,
+      fontSize: fontSize.meta,
+    },
+  },
+  '@media': { [coarse]: { selectors: { '&&': { minHeight: 44 } } } },
+});
+
+globalStyle(`${nextLog} svg`, { width: 16, height: 16 });
 // nothing saved yet: a little more air under the form. && outranks EmptyState's own padding
 export const nextEmpty = style({
   selectors: { '&&': { paddingTop: space.sp7 } },

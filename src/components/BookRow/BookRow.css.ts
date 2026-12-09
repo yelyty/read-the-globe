@@ -12,14 +12,25 @@ export const row = style({
   padding: `${space.sp3} 0`,
   borderBottom: `1px solid ${vars.color.border}`,
   '@media': {
-    [phone]: { gridTemplateColumns: 'minmax(0, 1fr)', gap: space.sp3 },
+    // a phone: the cover down the left, the title, author and places beside it, the edit button top right
+    [phone]: {
+      gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+      gap: `0 ${space.sp3}`,
+    },
   },
 });
-export const rowMain = style({ minWidth: 0 });
+// a phone unwraps it, so the cover and the words take their own places in the row's grid
+export const rowMain = style({
+  minWidth: 0,
+  '@media': { [phone]: { display: 'contents' } },
+});
 // the cover sits to the left of the title and author, which wrap beside it
 export const cover = style({
   float: 'left',
   margin: `0 ${space.sp4} ${space.sp1} 0`,
+  '@media': {
+    [phone]: { float: 'none', gridColumn: 1, gridRow: '1 / 4', margin: 0 },
+  },
 });
 export const rowTitle = style({
   display: 'block',
@@ -27,12 +38,14 @@ export const rowTitle = style({
   fontFamily: vars.font.display,
   fontSize: fontSize.item,
   lineHeight: 1.15,
+  '@media': { [phone]: { gridColumn: 2, gridRow: 1 } },
 });
 export const rowAuthor = style({
   display: 'block',
   marginTop: 2,
   color: vars.color.textSecondary,
   fontSize: fontSize.body,
+  '@media': { [phone]: { gridColumn: 2, gridRow: 2 } },
 });
 export const rowMarks = style({
   display: 'flex',
@@ -42,7 +55,9 @@ export const rowMarks = style({
   paddingTop: 2,
   color: vars.color.textSecondary,
   fontSize: fontSize.body,
-  '@media': { [phone]: { clear: 'both' } },
+  '@media': {
+    [phone]: { gridColumn: 2, gridRow: 3, marginTop: space.sp2 },
+  },
 });
 export const mark = style({
   display: 'flex',
@@ -72,6 +87,14 @@ globalStyle(`${rowAuthor} time`, {
 
 export const rowSide = style({
   alignSelf: 'center',
-  '@media': { [phone]: { alignSelf: 'auto' } },
+  // the edit button's box is taller than its pencil: pulled up, the pencil lines up with the title
+  '@media': {
+    [phone]: {
+      gridColumn: 3,
+      gridRow: '1 / 4',
+      alignSelf: 'start',
+      marginTop: `-${space.sp2}`,
+    },
+  },
 });
 export { srOnly } from '../../styles/global.css';

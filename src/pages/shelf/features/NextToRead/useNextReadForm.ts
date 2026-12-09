@@ -10,11 +10,14 @@ import { canDiscard, useLeaveGuard } from '../../../../hooks/useUnsaved';
 import { getLocale } from '../../../../paraglide/runtime.js';
 import { m } from '../../../../paraglide/messages.js';
 import type { useNextReadActions } from './useNextReadActions';
+import { focusEdit } from './nextOrder';
 
 type NextReadForm = {
   items: NextRead[];
   names: Record<string, string>;
   titleRef: RefObject<HTMLInputElement | null>;
+  /** starts the ids of its fields: the add form and the edit dialog are on the page together */
+  prefix: string;
   actions: Pick<
     ReturnType<typeof useNextReadActions>,
     'add' | 'update' | 'showDuplicate'
@@ -43,6 +46,7 @@ export const useNextReadForm = ({
   names,
   titleRef,
   actions,
+  prefix,
 }: NextReadForm) => {
   const [typed, setTyped] = useState<Typed>(EMPTY);
   const [editingId, setEditingId] = useState<number>();
@@ -93,8 +97,12 @@ export const useNextReadForm = ({
   // a country typed that isn't on the list: say so under its field
   const unknownCountry = () => {
     const fields = [
-      { id: 'n-author-country', value: typed.authorCountry, code: authorCode },
-      { id: 'n-set-country', value: typed.setCountry, code: setCode },
+      {
+        id: `${prefix}-author-country`,
+        value: typed.authorCountry,
+        code: authorCode,
+      },
+      { id: `${prefix}-set-country`, value: typed.setCountry, code: setCode },
     ];
 
     const wrong = fields.find((field) => field.value.trim() && !field.code);
@@ -117,7 +125,7 @@ export const useNextReadForm = ({
     const trimmed = typed.title.trim();
 
     if (!trimmed) {
-      setError({ text: m.next_err_title(), at: 'n-title' });
+      setError({ text: m.next_err_title(), at: `${prefix}-title` });
       titleRef.current?.focus();
 
       return;
@@ -158,13 +166,12 @@ export const useNextReadForm = ({
 
     reset();
 
-    setSaid(
-      editing
-        ? m.next_updated({ title: saved.data.title })
-        : m.next_saved({ title: saved.data.title })
-    );
+    // an edit's word is a toast, as its dialog closes; a new item's stays beside Save
+    if (!editing) setSaid(m.next_saved({ title: saved.data.title }));
 
-    titleRef.current?.focus();
+    // an edit stays with its row; a new item leaves the title ready for the next one
+    if (editing) focusEdit(editing.id);
+    else titleRef.current?.focus();
   };
 
   // Edit on an item: the form takes its title, author and countries. Unsaved typing asks first.
@@ -181,17 +188,15 @@ export const useNextReadForm = ({
     setEditingId(item.id);
     setError(undefined);
     setSaid('');
-    titleRef.current?.scrollIntoView({ block: 'center' });
-    titleRef.current?.focus({ preventScroll: true });
   };
 
-  // Cancel: the form empties, and focus goes back to the item's row
+  // Cancel, ×, or Escape: the edit dialog closes, and focus goes back to the item's Edit
   const cancelEdit = () => {
     const id = editingId;
 
     reset();
     setSaid('');
-    document.getElementById(`next-${id}-edit`)?.focus();
+    if (id) focusEdit(id);
   };
 
   const handleTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -216,6 +221,7 @@ export const useNextReadForm = ({
   const errorAt = (at: string) => (error?.at === at ? error.text : undefined);
 
   return {
+    dirty,
     ...typed,
     editing,
     countryNames,

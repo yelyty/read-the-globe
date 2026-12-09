@@ -42,6 +42,38 @@ export const swapPlaces = (
   };
 };
 
+/**
+ * Moves an item to the top of the list: its position goes one below the first item's.
+ * @returns The list in its new order and the position to save; or null if the item is already first.
+ */
+export const toTop = (items: NextRead[], item: NextRead) => {
+  const first = items[0];
+
+  if (!first || first.id === item.id) return null;
+
+  const position = first.position - 1;
+  const moved = { ...item, position };
+
+  return {
+    list: [moved, ...items.filter((it) => it.id !== item.id)],
+    places: [{ id: item.id, position }],
+  };
+};
+
+/**
+ * Gets the position for a new item at the end of the list: one past the last item's.
+ */
+export const endPosition = (items: NextRead[]) =>
+  (items.at(-1)?.position ?? 0) + 1;
+
+/**
+ * Moves focus to an item's Edit button once its row is back from editing.
+ */
+export const focusEdit = (id: number) =>
+  requestAnimationFrame(() =>
+    document.getElementById(`next-${id}-edit`)?.focus()
+  );
+
 /** the id of an item's Move up or Move down button */
 export const moveButtonId = (id: number, direction: Direction) =>
   `next-${id}-${direction}`;
