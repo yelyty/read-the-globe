@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 
 import { fontSize, space, vars } from '../../styles/theme.css';
 import {
@@ -6,6 +6,7 @@ import {
   bareButton,
   buttonSize,
   coarse,
+  easeOut,
   fill,
   focusRing,
   forcedColors,
@@ -398,6 +399,12 @@ export const moreBtn = style([
 globalStyle(`${moreBtn} svg`, { width: 16, height: 16 });
 
 /* ---------- Next to read ---------- */
+// a new item's row: starts in the olive wash and fades to the page
+const freshFade = keyframes({
+  from: { background: vars.color.oliveWash },
+  to: { background: 'transparent' },
+});
+
 export const nextForm = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
@@ -406,6 +413,10 @@ export const nextForm = style({
   padding: space.sp4,
   borderRadius: vars.radius.lg,
   background: band,
+  // in the edit dialog: the sheet is the panel, so no box of its own
+  selectors: {
+    '&[data-editing]': { padding: 0, background: 'transparent' },
+  },
   '@media': { [phone]: { gridTemplateColumns: 'minmax(0, 1fr)' } },
 });
 export const nextWide = style({ gridColumn: '1 / -1' });
@@ -436,6 +447,13 @@ export const formRow = style({
   gap: `${space.sp3} ${space.sp4}`,
   alignItems: 'center',
 });
+
+// in the edit dialog the buttons sit at the right, as in Log a book
+globalStyle(`${nextForm}[data-editing] ${formRow}`, {
+  justifyContent: 'flex-end',
+  marginTop: space.sp2,
+});
+
 export const nextList = style({
   margin: `${space.sp5} 0 0`,
   borderTop: `1px solid ${vars.color.border}`,
@@ -448,16 +466,14 @@ export const nextItem = style({
   alignItems: 'start',
   padding: `${space.sp3} 0`,
   borderBottom: `1px solid ${vars.color.border}`,
-  // the item the form is editing
+  // just saved, at the end of the list: a green wash that fades
   selectors: {
-    '&[data-editing]': {
-      marginInline: `calc(-1 * ${space.sp3})`,
-      paddingInline: space.sp3,
-      borderRadius: vars.radius.sm,
-      background: band,
-    },
+    '&[data-fresh]': { animation: `${freshFade} 2.4s ${easeOut}` },
   },
-  '@media': { [phone]: { gridTemplateColumns: '72px minmax(0, 1fr)' } },
+  '@media': {
+    [phone]: { gridTemplateColumns: '72px minmax(0, 1fr)' },
+    [reducedMotion]: { animation: 'none' },
+  },
 });
 export const nextStamp = style({
   display: 'grid',
@@ -517,9 +533,44 @@ globalStyle(`${nextMeta} > span`, {
 export const fresh = style({ color: vars.color.accent, fontWeight: 500 });
 export const nextActs = style({
   display: 'flex',
+  flexWrap: 'wrap',
   gap: space.sp1,
-  '@media': { [phone]: { gridColumn: 2 } },
+  alignItems: 'center',
+  // a phone: the row's full width under the stamp and title, Log it first
+  '@media': { [phone]: { gridColumn: '1 / -1' } },
 });
+// the moves: smaller and paler than the rest, a little apart from them; on a phone, last and to the right
+export const nextMoves = style({
+  display: 'flex',
+  marginRight: space.sp2,
+  '@media': { [phone]: { order: 1, margin: '0 0 0 auto' } },
+});
+export const nextMove = style({
+  selectors: { '&&': { color: vars.color.textMuted } },
+});
+
+globalStyle(`${nextActs} ${nextMove} svg`, { width: 16, height: 16 });
+
+// a move that can't happen here: it keeps its space, but can't be seen or reached
+export const nextHidden = style({
+  visibility: 'hidden',
+  // a phone has no room to spare for it
+  '@media': { [phone]: { display: 'none' } },
+});
+// Log it: the one action with words, the step the list is for
+export const nextLog = style({
+  selectors: {
+    '&&': {
+      gap: space.sp1,
+      minHeight: 36,
+      padding: `0 ${space.sp3}`,
+      fontSize: fontSize.meta,
+    },
+  },
+  '@media': { [coarse]: { selectors: { '&&': { minHeight: 44 } } } },
+});
+
+globalStyle(`${nextLog} svg`, { width: 16, height: 16 });
 // nothing saved yet: a little more air under the form. && outranks EmptyState's own padding
 export const nextEmpty = style({
   selectors: { '&&': { paddingTop: space.sp7 } },

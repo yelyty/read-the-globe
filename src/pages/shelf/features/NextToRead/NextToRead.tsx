@@ -1,17 +1,14 @@
 import { useRef } from 'react';
-import { BookmarkSimpleIcon } from '@phosphor-icons/react';
 
 import type { Goal, NextRead } from '../../../../types';
 import type { Marks } from '../../../../utils/atlasMarks';
 import { m } from '../../../../paraglide/messages.js';
 import { useCountries } from '../../../../hooks/useCountries';
-import Suggest from '../../../../components/Suggest/Suggest';
-import Field from '../../../../components/Field/Field';
-import Button from '../../../../components/Button/Button';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import NextReadSticker from '../../../../components/Sticker/NextReadSticker';
-import StatusLine from '../../../../components/StatusLine/StatusLine';
 import * as styles from '../../ShelfPage.css';
+import NextEditDialog from './NextEditDialog';
+import NextForm from './NextForm';
 import NextItem from './NextItem';
 import { useNextReadActions } from './useNextReadActions';
 import { useNextReadForm } from './useNextReadForm';
@@ -25,11 +22,13 @@ type NextToReadProps = {
   goals: Goal[];
 };
 
-const COUNTRY_MAX = 60;
+// the add form's fields and the edit dialog's are on the page together, so their ids start apart
+const ADD = 'n';
+const EDIT = 'ne';
 
 /**
- * Shows the Next to read tab: the form to add or edit a book, and the list of books to read next, in the
- * reader's order.
+ * Shows the Next to read tab: the form to add a book, and the list of books to read next, in the reader's
+ * order. Edit opens the item in a dialog, as Log a book does.
  */
 const NextToRead = ({
   items,
@@ -40,124 +39,29 @@ const NextToRead = ({
   goals,
 }: NextToReadProps) => {
   const countries = useCountries();
-  const titleRef = useRef<HTMLInputElement>(null);
-  const actions = useNextReadActions({ items, setItems, titleRef });
+  const addRef = useRef<HTMLInputElement>(null);
+  const editRef = useRef<HTMLInputElement>(null);
+  const actions = useNextReadActions({ items, setItems, titleRef: addRef });
 
-  const {
-    title,
-    author,
-    authorCountry,
-    setCountry,
-    editing,
-    countryNames,
-    error,
-    errorAt,
-    said,
-    saving,
-    submit,
-    startEdit,
-    cancelEdit,
-    handleTitleChange,
-    handleAuthorChange,
-    handleAuthorCountryValue,
-    handleSetCountryValue,
-  } = useNextReadForm({ items, names, titleRef, actions });
+  const addForm = useNextReadForm({
+    items,
+    names,
+    titleRef: addRef,
+    actions,
+    prefix: ADD,
+  });
 
-  const authorCountryControl = (
-    <Suggest
-      options={countryNames}
-      maxLength={COUNTRY_MAX}
-      placeholder={m.next_placeholder_country()}
-      autoComplete="off"
-      value={authorCountry}
-      onValue={handleAuthorCountryValue}
-    />
-  );
-
-  const setCountryControl = (
-    <Suggest
-      options={countryNames}
-      maxLength={COUNTRY_MAX}
-      placeholder={m.next_placeholder_set_country()}
-      autoComplete="off"
-      value={setCountry}
-      onValue={handleSetCountryValue}
-    />
-  );
-
-  const saveLabel = editing ? m.next_save_changes() : m.next_save();
+  const editForm = useNextReadForm({
+    items,
+    names,
+    titleRef: editRef,
+    actions,
+    prefix: EDIT,
+  });
 
   return (
     <div>
-      <form
-        className={styles.nextForm}
-        onSubmit={submit}
-        noValidate
-        data-editing={editing ? true : undefined}
-      >
-        {editing && (
-          <p className={`${styles.nextWide} ${styles.nextEditing}`}>
-            {m.next_editing({ title: editing.title })}
-          </p>
-        )}
-        <Field
-          ref={titleRef}
-          id="n-title"
-          required
-          compact
-          label={m.next_label_title()}
-          maxLength={200}
-          placeholder={m.next_placeholder_title()}
-          value={title}
-          error={errorAt('n-title')}
-          onChange={handleTitleChange}
-        />
-        <Field
-          id="n-author"
-          compact
-          label={m.next_label_author()}
-          maxLength={120}
-          placeholder={m.next_placeholder_author()}
-          value={author}
-          onChange={handleAuthorChange}
-        />
-        <Field
-          id="n-author-country"
-          compact
-          label={m.next_label_author_country()}
-          error={errorAt('n-author-country')}
-          control={authorCountryControl}
-        />
-        <Field
-          id="n-set-country"
-          compact
-          label={m.next_label_set_country()}
-          error={errorAt('n-set-country')}
-          control={setCountryControl}
-        />
-        {error && !error.at && (
-          <p className={`${styles.nextWide} ${styles.error}`} role="alert">
-            {error.text}
-          </p>
-        )}
-        <div className={`${styles.nextWide} ${styles.formRow}`}>
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={saving}
-            aria-busy={saving || undefined}
-          >
-            <BookmarkSimpleIcon aria-hidden="true" />
-            {saving ? m.log_saving() : saveLabel}
-          </Button>
-          {editing && (
-            <Button type="button" variant="text" onClick={cancelEdit}>
-              {m.common_cancel()}
-            </Button>
-          )}
-          <StatusLine>{said}</StatusLine>
-        </div>
-      </form>
+      <NextForm form={addForm} titleRef={addRef} prefix={ADD} />
 
       {failed && <p className={styles.emptyNote}>{m.next_load_failed()}</p>}
       {items.length > 0 ? (
@@ -166,14 +70,14 @@ const NextToRead = ({
             <NextItem
               key={item.id}
               item={item}
-              first={index === 0}
-              last={index === items.length - 1}
-              editing={item.id === editing?.id}
+              index={index}
+              count={items.length}
+              fresh={item.id === actions.freshId}
               countries={countries}
               names={names}
               marks={marks}
               goals={goals}
-              onEdit={startEdit}
+              onEdit={editForm.startEdit}
               onMove={actions.move}
               onRemove={actions.remove}
             />
@@ -187,6 +91,14 @@ const NextToRead = ({
             text={m.next_empty()}
           />
         )
+      )}
+      {editForm.editing && (
+        <NextEditDialog
+          item={editForm.editing}
+          form={editForm}
+          titleRef={editRef}
+          prefix={EDIT}
+        />
       )}
       <p className={styles.srOnly} role="status">
         {actions.moved}

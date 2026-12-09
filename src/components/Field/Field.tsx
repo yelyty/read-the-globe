@@ -71,7 +71,9 @@ const Field = ({
     id,
     className: inputClass,
     'aria-invalid': error ? true : undefined,
-    'aria-required': required || undefined,
+    // aria-required alone marks a field required without the "Required" line, for a form with one field to fill
+    'aria-required':
+      required || String(inputProps['aria-required']) === 'true' || undefined,
     'aria-describedby': describedBy,
   };
 

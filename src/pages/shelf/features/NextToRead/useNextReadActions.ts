@@ -1,4 +1,4 @@
-import { createElement, useState, type RefObject } from 'react';
+import { createElement, useRef, useState, type RefObject } from 'react';
 import { BookmarkSimpleIcon } from '@phosphor-icons/react';
 
 import type { NextRead } from '../../../../types';
@@ -12,7 +12,16 @@ import {
 import { useStatus } from '../../../../hooks/useStatus';
 import { useUndo } from '../../../../hooks/useUndo';
 import { m } from '../../../../paraglide/messages.js';
-import { focusMoved, swapPlaces, type Direction } from './nextOrder';
+import {
+  endPosition,
+  focusMoved,
+  swapPlaces,
+  toTop,
+  type Direction,
+} from './nextOrder';
+
+// how long after a removal another Remove is taken for a double-click
+const SETTLE_MS = 600;
 
 type NextReadActions = {
   items: NextRead[];
@@ -32,11 +41,19 @@ export const useNextReadActions = ({
   const offerUndo = useUndo();
   // where the last moved item ended up, for screen readers
   const [moved, setMoved] = useState('');
+  // the item just saved, lit up for a moment at the end of the list
+  const [freshId, setFreshId] = useState<number>();
+  // when the last item was removed, in milliseconds
+  const removedAt = useRef(0);
 
+  // a new item joins the end, so the order the reader set (and Up next) stays; its row lights up for a moment
   const add = async (draft: NextReadDraft) => {
-    const saved = await addNextRead(draft);
+    const saved = await addNextRead({ ...draft, position: endPosition(items) });
 
-    if (saved.problem === null) setItems((list) => [saved.data, ...list]);
+    if (saved.problem === null) {
+      setItems((list) => [...list, saved.data]);
+      setFreshId(saved.data.id);
+    }
 
     return saved;
   };
@@ -44,25 +61,40 @@ export const useNextReadActions = ({
   const update = async (id: number, draft: NextReadDraft) => {
     const saved = await updateNextRead(id, draft);
 
-    if (saved.problem === null)
+    if (saved.problem === null) {
       setItems((list) =>
         list.map((item) => (item.id === id ? saved.data : item))
       );
 
+      // the edit dialog closes on save, so the word comes as a toast
+      status.show({ text: m.next_updated({ title: saved.data.title }) });
+    }
+
     return saved;
   };
 
-  // one place up or down: the item swaps places with its neighbour
-  const move = async (item: NextRead, direction: Direction) => {
-    const swap = swapPlaces(items, item, direction);
+  // one place up or down (the item swaps places with its neighbour), or straight to the top
+  const move = async (item: NextRead, direction: Direction | 'top') => {
+    const top = direction === 'top' ? toTop(items, item) : null;
 
-    if (!swap) return;
+    const swap =
+      direction === 'top' ? null : swapPlaces(items, item, direction);
+
+    const next = top ? { ...top, at: 0 } : swap;
+
+    if (!next) return;
 
     setMoved('');
-    setItems(() => swap.list);
-    focusMoved(item.id, swap.at, swap.list.length, direction);
+    setItems(() => next.list);
 
-    const problem = await placeNextReads(swap.places, item.title);
+    focusMoved(
+      item.id,
+      next.at,
+      next.list.length,
+      direction === 'top' ? 'up' : direction
+    );
+
+    const problem = await placeNextReads(next.places, item.title);
 
     if (problem) {
       // put the list back as it was
@@ -75,8 +107,8 @@ export const useNextReadActions = ({
     setMoved(
       m.next_moved({
         title: item.title,
-        place: swap.at + 1,
-        count: swap.list.length,
+        place: next.at + 1,
+        count: next.list.length,
       })
     );
   };
@@ -98,6 +130,11 @@ export const useNextReadActions = ({
     });
 
   const remove = async (item: NextRead) => {
+    // the next row's Remove slides under the pointer: a quick second press is a double-click, not a choice
+    if (Date.now() - removedAt.current < SETTLE_MS) return;
+
+    removedAt.current = Date.now();
+
     const problem = await removeNextRead(item);
 
     if (problem) {
@@ -132,5 +169,5 @@ export const useNextReadActions = ({
     titleRef.current?.focus();
   };
 
-  return { add, update, move, moved, remove, showDuplicate };
+  return { add, update, move, moved, freshId, remove, showDuplicate };
 };
