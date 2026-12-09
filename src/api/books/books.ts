@@ -1,4 +1,4 @@
-import type { BookEntry, Country } from '../../types';
+import type { BookEntry, Country, Rating } from '../../types';
 import { supabase } from '../../utils/supabase';
 import { m } from '../../paraglide/messages.js';
 import { failed, made, type Made, type Problem } from '../outcome';
@@ -39,6 +39,7 @@ export const getBooks = async (userId: string): Promise<BookEntry[]> => {
         title,
         createdAt: created_at,
         readOn: read_on,
+        rating,
         author: authors( name ),
         authorCountry:countries!books_author_country_code_fkey (
           name,
@@ -95,6 +96,25 @@ export const saveBook = async (
   if (error) console.error(error);
 
   return error ? failed(m.book_save_failed()) : made(saved.data as number);
+};
+
+/**
+ * Rates a book, or takes its rating away.
+ * @param rating - The stars, from 1 to 5. Null takes the rating away.
+ * @returns Null if the rating was saved. If not, a message that it could not be saved.
+ */
+export const rateBook = async (
+  id: number,
+  rating: Rating | null
+): Promise<Problem> => {
+  const { error } = await supabase
+    .from('books')
+    .update({ rating })
+    .eq('id', id);
+
+  if (error) console.error(error);
+
+  return error ? m.book_rate_failed() : null;
 };
 
 /**

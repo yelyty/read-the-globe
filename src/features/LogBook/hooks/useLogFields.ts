@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
 
-import type { BookEntry, Goal, NextRead } from '../../../types';
+import type { BookEntry, Goal, NextRead, Rating } from '../../../types';
 import { useDirty } from '../../../hooks/useUnsaved';
 import { splitStates } from '../../../utils/countryFrom';
 import { isoMonth, isoYear, isoYearMonth } from '../../../utils/isoDate';
@@ -74,6 +74,7 @@ export const useLogFields = ({
 
   const [month, setMonth] = useState(isoMonth(startYm));
   const [year, setYear] = useState(isoYear(startYm));
+  const [rating, setRating] = useState<Rating | null>(book?.rating ?? null);
 
   const [ticks, setTicks] = useState<number[]>(
     () =>
@@ -84,7 +85,17 @@ export const useLogFields = ({
 
   // the goal ticks start open only if the book already counts toward one; after that the reader folds them
   const [ticksOpen] = useState(ticks.length > 0);
-  const dirty = useDirty([title, author, country, rows, month, year, ticks]);
+
+  const dirty = useDirty([
+    title,
+    author,
+    country,
+    rows,
+    month,
+    year,
+    rating,
+    ticks,
+  ]);
 
   // the line under the dialog's title: where a new book starts, or a welcome for the very first one
   const sub = book
@@ -156,6 +167,8 @@ export const useLogFields = ({
     setMonth,
     year,
     setYear,
+    rating,
+    setRating,
     ticks,
     setTicks,
     ticksOpen,

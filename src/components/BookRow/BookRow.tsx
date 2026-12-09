@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { PencilSimpleIcon } from '@phosphor-icons/react';
 
 import type { BookEntry } from '../../types';
@@ -11,13 +12,19 @@ import MarkDot from '../MarkDot/MarkDot';
 import * as styles from './BookRow.css';
 import BookPlace from './BookPlace';
 
-type BookRowProps = { book: BookEntry; names: Record<string, string> };
+type BookRowProps = {
+  book: BookEntry;
+  names: Record<string, string>;
+  /** the reader's stars for the book, in a column of their own before the edit button */
+  rating?: ReactNode;
+};
 
 /**
  * Shows one book in a list: its cover, title, author, places, and imagined worlds.
  * @param names - The country names, by country code.
+ * @param rating - The stars to show beside the book. Without it, the row has no rating column.
  */
-const BookRow = ({ book, names }: BookRowProps) => {
+const BookRow = ({ book, names, rating }: BookRowProps) => {
   const places = (book.places ?? []).filter(
     (place) => !place.imagined && (place.name || place.countryCode)
   );
@@ -33,7 +40,7 @@ const BookRow = ({ book, names }: BookRowProps) => {
   const editLabel = m.book_edit({ title: book.title });
 
   return (
-    <li className={styles.row}>
+    <li className={styles.row} data-rated={rating ? true : undefined}>
       <div className={styles.rowMain}>
         <BookCover
           title={book.title}
@@ -91,6 +98,7 @@ const BookRow = ({ book, names }: BookRowProps) => {
           </span>
         )}
       </div>
+      {rating && <div className={styles.rowRating}>{rating}</div>}
       <div className={styles.rowSide}>
         <ButtonLink
           variant="icon"

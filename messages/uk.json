@@ -384,6 +384,19 @@
   "book_imagined": "вигаданий",
   "book_author_from": "Країна автора:",
   "book_edit": "Редагувати: {title}",
+  "book_rate_failed": "Не вдалося зберегти оцінку. Спробуй ще раз.",
+  "rating_label": "Твоя оцінка книги «{title}»",
+  "rating_stars": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} зірка",
+        "countPlural=few": "{count} зірки",
+        "countPlural=*": "{count} зірок"
+      }
+    }
+  ],
   "home_see_it": "Переглянути",
   "home_blank": "Твій атлас поки порожній.",
   "home_named_atlas": "Атлас: {name}",
@@ -489,6 +502,8 @@
   "log_month": "Місяць",
   "log_year": "Рік",
   "log_month_hint": "Місяць і рік. Якщо залишити порожнім, буде використано сьогоднішню дату.",
+  "log_rating": "Твоя оцінка",
+  "log_rating_hint": "Необов’язково. Натисни ту саму зірку ще раз, щоб скасувати оцінку.",
   "log_themes": "Тематичні цілі, до яких зараховується книга",
   "log_counts_toward": "Зараховується до: {goals}",
   "log_counts_q": "Зараховується до тематичної цілі?",
