@@ -19,7 +19,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'inline-radio',
-      options: ['field', 'compact', 'pill', 'footer'],
+      options: ['field', 'compact', 'pill', 'quiet', 'footer'],
     },
   },
   render: function Render(args) {
@@ -43,6 +43,9 @@ export const Field: Story = {};
 export const Compact: Story = { args: { variant: 'compact' } };
 
 export const Pill: Story = { args: { variant: 'pill' } };
+
+// small grey words above a list, as the Shelf's order
+export const Quiet: Story = { args: { variant: 'quiet' } };
 
 export const Footer: Story = { args: { variant: 'footer' } };
 

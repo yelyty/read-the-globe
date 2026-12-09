@@ -7,6 +7,7 @@ import {
   profileQuery,
   worldsQuery,
 } from '../api/queries';
+import { isContinent, type Continent } from '../utils/continents';
 import { m } from '../paraglide/messages.js';
 import { searchId } from './-utils/searchId';
 
@@ -16,6 +17,8 @@ type AppSearch = {
   country?: string;
   /** Log a book with a place in this imagined world filled in */
   world?: string;
+  /** Log a book from the Shelf's blank continent: the form asks for a book set there */
+  continent?: Continent;
   edit?: number;
   next?: number;
 };
@@ -27,6 +30,7 @@ export const Route = createFileRoute('/app')({
     next: searchId(search.next),
     country: typeof search.country === 'string' ? search.country : undefined,
     world: typeof search.world === 'string' ? search.world : undefined,
+    continent: isContinent(search.continent) ? search.continent : undefined,
   }),
   beforeLoad: ({ context, location }) => {
     const { user } = context.auth;

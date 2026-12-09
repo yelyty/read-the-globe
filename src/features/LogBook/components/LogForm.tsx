@@ -1,4 +1,5 @@
 import type { BookEntry, Goal, NextRead } from '../../../types';
+import type { Continent } from '../../../utils/continents';
 import { type Landing } from '../../../hooks/useLanding';
 import { m } from '../../../paraglide/messages.js';
 import Field from '../../../components/Field/Field';
@@ -21,6 +22,8 @@ type LogFormProps = {
   setIn?: string;
   /** an imagined world to start with as a place */
   world?: string;
+  /** a continent with no books yet, which the form asks about */
+  continent?: Continent;
   names: Record<string, string>;
   books: BookEntry[];
   goals: Goal[];
@@ -39,6 +42,7 @@ type LogFormProps = {
  * @param nextItem - The next read to log, if the form was opened from the Shelf.
  * @param setIn - A country to start with as a place.
  * @param world - An imagined world to start with as a place.
+ * @param continent - A continent with no books yet: the line under the title asks for a book set there.
  * @param showWorlds - If false, a place can't be newly marked imagined; one that already is keeps its world.
  * @param onDone - Called after the book is saved, with the message to show and the pins to fly to the map.
  * @param onRemoved - Called after the book is removed.
@@ -48,6 +52,7 @@ const LogForm = ({
   nextItem,
   setIn,
   world,
+  continent,
   names,
   books,
   goals,
@@ -90,6 +95,7 @@ const LogForm = ({
     nextItem,
     setIn,
     world,
+    continent,
     names,
     books,
     goals,

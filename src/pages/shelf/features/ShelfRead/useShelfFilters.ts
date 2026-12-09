@@ -35,11 +35,12 @@ export const useShelfFilters = ({
   const [shown, setShown] = useState(PAGE);
 
   const term = query.trim().toLowerCase();
+  // the choices behind the Filters button; the search and the order stay in view, so they don't count
+  const activeCount = [continent, mark, year, goalId].filter(Boolean).length;
 
-  // the sort isn't a filter: Clear leaves the order as the reader chose it
-  const canClear = Boolean(
-    term || continent || mark || year || goalId || country
-  );
+  // the sort isn't a filter: Clear leaves the order as the reader chose it.
+  // A country page has its own way back, The whole shelf, so the country alone doesn't need Clear
+  const canClear = Boolean(term || continent || mark || year || goalId);
 
   const reset = () => setShown(PAGE);
 
@@ -50,7 +51,9 @@ export const useShelfFilters = ({
     setYear('');
     setGoalId('');
     reset();
-    if (country || linkedQuery) navigate({ to: '/app/shelf' });
+    // a search a link brought along leaves the address too; the country page stays
+    if (linkedQuery)
+      navigate({ to: '/app/shelf', search: country ? { country } : {} });
     searchRef.current?.focus();
   };
 
@@ -97,6 +100,7 @@ export const useShelfFilters = ({
     goalId,
     sort,
     shown,
+    activeCount,
     canClear,
     clear,
     changeQuery,

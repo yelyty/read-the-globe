@@ -30,10 +30,11 @@ const app = getRouteApi('/app');
 /**
  * Shows the Log a book dialog, to add a book or to edit one.
  * ?country=<code> or ?world=<name> starts the form with a place there, for example after a click on the map.
+ * ?continent=<code> asks for a book set on that continent, from the Shelf's blank continent.
  */
 const LogBook = () => {
   const offerUndo = useUndo();
-  const { log, edit, next, country, world } = app.useSearch();
+  const { log, edit, next, country, world, continent } = app.useSearch();
   const books = useBooks();
   const goals = useGoals();
   const worlds = useWorlds();
@@ -71,6 +72,7 @@ const LogBook = () => {
         edit: undefined,
         next: undefined,
         world: undefined,
+        continent: undefined,
         country: onShelf ? prev.country : undefined,
       }),
     });
@@ -113,6 +115,7 @@ const LogBook = () => {
           nextItem={nextItem}
           setIn={country}
           world={world}
+          continent={continent}
           names={names}
           books={books}
           goals={goals}

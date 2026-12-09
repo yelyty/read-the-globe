@@ -4,10 +4,18 @@ import {
   CONTINENT_NAMES,
   CONTINENT_OF,
   continentName,
+  isContinent,
   type Continent,
 } from './continents';
 
 describe('continents', () => {
+  it('tells a continent code from anything else', () => {
+    expect(isContinent('AF')).toBe(true);
+    expect(isContinent('af')).toBe(false);
+    expect(isContinent('toString')).toBe(false);
+    expect(isContinent(3)).toBe(false);
+  });
+
   it('names each continent in the reader’s language', () => {
     for (const continent of Object.keys(CONTINENT_NAMES) as Continent[])
       expect(continentName(continent)).toBe(CONTINENT_NAMES[continent]);

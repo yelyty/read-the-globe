@@ -26,6 +26,9 @@ const BookRow = ({ book, names }: BookRowProps) => {
     (place) => place.imagined && place.name
   );
 
+  // "No places listed" only fills a column that would be empty: beside the author's country it would crowd out the places
+  const unplaced = !places.length && !worlds.length && !book.author?.country;
+
   const worldNames = worlds.map((world) => world.name).join(', ');
   const editLabel = m.book_edit({ title: book.title });
 
@@ -64,7 +67,7 @@ const BookRow = ({ book, names }: BookRowProps) => {
             </span>
           </span>
         ) : (
-          !worlds.length && (
+          unplaced && (
             <span className={styles.markNone}>{m.book_no_places()}</span>
           )
         )}

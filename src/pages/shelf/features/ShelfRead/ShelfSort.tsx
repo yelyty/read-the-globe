@@ -5,12 +5,13 @@ import type { Sort } from '../../utils/shelfQuery';
 type ShelfSortProps = {
   sort: Sort;
   onChange: (next: Sort) => void;
+  className?: string;
 };
 
 /**
- * Shows the order of the books, just above the list, apart from the filters.
+ * Shows the order of the books as small words just above the list, on the right.
  */
-const ShelfSort = ({ sort, onChange }: ShelfSortProps) => {
+const ShelfSort = ({ sort, onChange, className }: ShelfSortProps) => {
   const sortOptions: { value: Sort; label: string }[] = [
     { value: 'new', label: m.shelf_sort_new() },
     { value: 'title', label: m.shelf_sort_title() },
@@ -19,7 +20,8 @@ const ShelfSort = ({ sort, onChange }: ShelfSortProps) => {
 
   return (
     <Select<Sort>
-      variant="pill"
+      variant="quiet"
+      className={className}
       value={sort}
       label={m.shelf_sort_label()}
       onChange={onChange}
