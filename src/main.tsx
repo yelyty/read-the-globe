@@ -7,6 +7,7 @@ import { AuthProvider } from './auth/auth.tsx';
 import { queryClient } from './api/queryClient';
 import { App } from './App.tsx';
 import { ICON_DEFAULTS } from './styles/icons';
+import { registerServiceWorker } from './utils/serviceWorker';
 import { swapStaticPageOnMount } from './utils/staticPage';
 import './styles/global.css.ts';
 import './styles/theme.css.ts';
@@ -27,3 +28,5 @@ createRoot(root).render(
     </IconContext.Provider>
   </StrictMode>
 );
+
+registerServiceWorker();
