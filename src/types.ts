@@ -10,6 +10,9 @@ export type Author = {
   country: Country | null;
 };
 
+/** a reader's stars for a book, one to five */
+export type Rating = 1 | 2 | 3 | 4 | 5;
+
 export type BookEntry = {
   /** the database's numeric id (bigint) */
   id: number;
@@ -19,6 +22,8 @@ export type BookEntry = {
   /** when it was read, YYYY-MM-DD; null on rows saved before read_on existed */
   readOn?: string | null;
   author: Author | null;
+  /** the reader's stars; null or missing when they haven't rated it */
+  rating?: Rating | null;
   places: Place[];
   goals: {
     goalId: number;

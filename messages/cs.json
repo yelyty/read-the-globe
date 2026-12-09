@@ -384,6 +384,19 @@
   "book_imagined": "smyšlený",
   "book_author_from": "Země autora:",
   "book_edit": "Upravit: {title}",
+  "book_rate_failed": "Hodnocení se nepodařilo uložit. Zkus to znovu.",
+  "rating_label": "Tvoje hodnocení knihy „{title}“",
+  "rating_stars": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} hvězdička",
+        "countPlural=few": "{count} hvězdičky",
+        "countPlural=*": "{count} hvězdiček"
+      }
+    }
+  ],
   "home_see_it": "Podívat se",
   "home_blank": "Tvůj atlas je zatím prázdný.",
   "home_named_atlas": "Atlas: {name}",
@@ -489,6 +502,8 @@
   "log_month": "Měsíc",
   "log_year": "Rok",
   "log_month_hint": "Měsíc a rok. Když pole necháš prázdné, použije se dnešní datum.",
+  "log_rating": "Tvoje hodnocení",
+  "log_rating_hint": "Nepovinné. Dalším stisknutím stejné hvězdičky hodnocení zrušíš.",
   "log_themes": "Tematické cíle, do kterých se kniha počítá",
   "log_counts_toward": "Počítá se do: {goals}",
   "log_counts_q": "Počítá se do tematického cíle?",

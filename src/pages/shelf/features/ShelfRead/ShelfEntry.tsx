@@ -1,6 +1,7 @@
 import type { BookEntry } from '../../../../types';
 import { readYear } from '../../../../utils/readDate';
 import BookRow from '../../../../components/BookRow/BookRow';
+import BookRating from './BookRating';
 import YearHead from './YearHead';
 
 type ShelfEntryProps = {
@@ -51,7 +52,13 @@ const ShelfEntry = ({
           onToggle={handleToggle}
         />
       )}
-      {!isFolded && <BookRow book={book} names={names} />}
+      {!isFolded && (
+        <BookRow
+          book={book}
+          names={names}
+          rating={<BookRating book={book} />}
+        />
+      )}
     </>
   );
 };

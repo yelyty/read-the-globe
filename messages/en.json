@@ -366,6 +366,18 @@
   "book_imagined": "imagined",
   "book_author_from": "Author from",
   "book_edit": "Edit {title}",
+  "book_rate_failed": "That rating couldn’t be saved. Try again.",
+  "rating_label": "Your rating of {title}",
+  "rating_stars": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} star",
+        "countPlural=*": "{count} stars"
+      }
+    }
+  ],
   "home_see_it": "See it",
   "home_blank": "Your atlas is blank, for now.",
   "home_named_atlas": "{name}’s atlas",
@@ -471,6 +483,8 @@
   "log_month": "Month",
   "log_year": "Year",
   "log_month_hint": "Month and year. Leave it empty and today’s date is used.",
+  "log_rating": "Your rating",
+  "log_rating_hint": "Optional. Press the same star again to clear it.",
   "log_themes": "Theme goals this book counts toward",
   "log_counts_toward": "Counts toward {goals}",
   "log_counts_q": "Counts toward a theme goal?",

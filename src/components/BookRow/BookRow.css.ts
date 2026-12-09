@@ -11,11 +11,21 @@ export const row = style({
   alignItems: 'start',
   padding: `${space.sp3} 0`,
   borderBottom: `1px solid ${vars.color.border}`,
+  selectors: {
+    // the Shelf adds the reader's stars: a column between the places and the edit button
+    '&[data-rated]': {
+      gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1.4fr) auto auto',
+    },
+  },
   '@media': {
     // a phone: the cover down the left, the title, author and places beside it, the edit button top right
     [phone]: {
       gridTemplateColumns: 'auto minmax(0, 1fr) auto',
       gap: `0 ${space.sp3}`,
+      // the stars go under the places, so a rated row keeps the phone's three columns
+      selectors: {
+        '&[data-rated]': { gridTemplateColumns: 'auto minmax(0, 1fr) auto' },
+      },
     },
   },
 });
@@ -83,6 +93,21 @@ globalStyle(`${rowAuthor} time`, {
   fontSize: fontSize.meta,
   fontVariantNumeric: 'tabular-nums',
   whiteSpace: 'nowrap',
+});
+
+// the stars sit level with the edit button; on a phone, under the places
+export const rowRating = style({
+  alignSelf: 'center',
+  '@media': {
+    [phone]: {
+      gridColumn: 2,
+      gridRow: 4,
+      alignSelf: 'start',
+      marginTop: space.sp1,
+      // the stars' boxes are wider than the stars: pulled left, the first lines up with the words above
+      marginLeft: `-${space.sp1}`,
+    },
+  },
 });
 
 export const rowSide = style({

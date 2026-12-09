@@ -12,6 +12,7 @@ import AuthorCountryField from './AuthorCountryField';
 import LogActions from './LogActions';
 import LogPreview from './LogPreview';
 import PlacesField from './PlacesField';
+import RatingField from './RatingField';
 import ReadWhen from './ReadWhen';
 import ThemeTicks from './ThemeTicks';
 
@@ -37,7 +38,7 @@ type LogFormProps = {
 };
 
 /**
- * Shows the form of Log a book: the title, the author, the places, when it was read, and the goals.
+ * Shows the form of Log a book: the title, the author, the places, when it was read, the rating, and the goals.
  * @param book - The book to edit. Without it, the form adds a new book.
  * @param nextItem - The next read to log, if the form was opened from the Shelf.
  * @param setIn - A country to start with as a place.
@@ -82,6 +83,8 @@ const LogForm = ({
     setMonth,
     year,
     setYear,
+    rating,
+    setRating,
     ticks,
     setTicks,
     ticksOpen,
@@ -111,6 +114,7 @@ const LogForm = ({
     names,
     log,
     title,
+    rating,
     errors: errorState,
     onDone,
     onRemoved,
@@ -191,6 +195,8 @@ const LogForm = ({
           onMonth={setMonth}
           onYear={setYear}
         />
+
+        <RatingField value={rating} onChange={setRating} />
 
         {themes.length > 0 && (
           <ThemeTicks

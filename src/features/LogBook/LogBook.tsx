@@ -17,7 +17,7 @@ import {
   useWorlds,
 } from '../../hooks/useReader';
 import type { BookEntry } from '../../types';
-import { saveBook } from '../../api/books/books';
+import { rateBook, saveBook } from '../../api/books/books';
 import { countryNamesQuery, nextReadsQuery } from '../../api/queries';
 import { worldsOf } from '../../utils/worlds';
 import { m } from '../../paraglide/messages.js';
@@ -90,14 +90,20 @@ const LogBook = () => {
   };
 
   // Undo puts the book back through the same save as the form: a new row with the same title, author, places,
-  // read date and goal ticks
+  // read date, goal ticks and stars
   const removed = async (gone: BookEntry) => {
     await close();
     await refresh('books');
 
     offerUndo({
       said: m.log_removed({ title: gone.title }),
-      undo: async () => (await saveBook(draftOf(gone))).problem,
+      undo: async () => {
+        const back = await saveBook(draftOf(gone));
+
+        if (back.problem !== null || !gone.rating) return back.problem;
+
+        return rateBook(back.data, gone.rating);
+      },
       undone: m.log_back({ title: gone.title }),
     });
   };
